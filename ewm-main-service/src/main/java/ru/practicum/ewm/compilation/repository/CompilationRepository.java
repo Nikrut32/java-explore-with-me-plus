@@ -13,6 +13,4 @@ public interface CompilationRepository extends JpaRepository<Compilation, Long> 
     @EntityGraph(attributePaths = {"events", "events.category", "events.initiator"})
     Optional<Compilation> findById(Long id);
 
-    @EntityGraph(attributePaths = {"events", "events.category", "events.initiator"})
-    Optional<Compilation> findWithEventsById(Long id);
 }
