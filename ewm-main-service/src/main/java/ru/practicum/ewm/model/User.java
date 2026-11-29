@@ -1,18 +1,16 @@
-package ru.practicum.ewm.user.model;
+package ru.practicum.ewm.model;
 
 import jakarta.persistence.*;
 import lombok.*;
 
+@Entity
+@Table(name = "users")
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-@Entity
-@Table(name = "users",
-        uniqueConstraints = @UniqueConstraint(name = "uq_email", columnNames = "email"))
 public class User {
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -20,6 +18,6 @@ public class User {
     @Column(nullable = false, length = 250)
     private String name;
 
-    @Column(nullable = false, length = 254)
+    @Column(nullable = false, unique = true, length = 254)
     private String email;
 }

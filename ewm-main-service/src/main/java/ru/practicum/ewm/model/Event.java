@@ -1,21 +1,18 @@
-package ru.practicum.ewm.event.model;
+package ru.practicum.ewm.model;
 
 import jakarta.persistence.*;
 import lombok.*;
-import ru.practicum.ewm.category.model.Category;
-import ru.practicum.ewm.user.model.User;
 
 import java.time.LocalDateTime;
 
+@Entity
+@Table(name = "events")
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-@Entity
-@Table(name = "events")
 public class Event {
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -27,6 +24,9 @@ public class Event {
     @JoinColumn(name = "category_id", nullable = false)
     private Category category;
 
+    @Column(name = "created_on", nullable = false)
+    private LocalDateTime createdOn;
+
     @Column(nullable = false, length = 7000)
     private String description;
 
@@ -37,7 +37,8 @@ public class Event {
     @JoinColumn(name = "initiator_id", nullable = false)
     private User initiator;
 
-    @Embedded
+    @ManyToOne(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
+    @JoinColumn(name = "location_id", nullable = false)
     private Location location;
 
     @Column(nullable = false)
@@ -45,6 +46,9 @@ public class Event {
 
     @Column(name = "participant_limit", nullable = false)
     private Integer participantLimit;
+
+    @Column(name = "published_on")
+    private LocalDateTime publishedOn;
 
     @Column(name = "request_moderation", nullable = false)
     private Boolean requestModeration;
@@ -55,10 +59,4 @@ public class Event {
 
     @Column(nullable = false, length = 120)
     private String title;
-
-    @Column(name = "created_on", nullable = false)
-    private LocalDateTime createdOn;
-
-    @Column(name = "published_on")
-    private LocalDateTime publishedOn;
 }

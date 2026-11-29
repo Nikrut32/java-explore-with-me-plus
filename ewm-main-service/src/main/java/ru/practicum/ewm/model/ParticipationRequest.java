@@ -1,23 +1,18 @@
-package ru.practicum.ewm.request.model;
+package ru.practicum.ewm.model;
 
 import jakarta.persistence.*;
 import lombok.*;
-import ru.practicum.ewm.event.model.Event;
-import ru.practicum.ewm.user.model.User;
 
 import java.time.LocalDateTime;
 
+@Entity
+@Table(name = "participation_requests")
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-@Entity
-@Table(name = "requests", uniqueConstraints = {
-        @UniqueConstraint(name = "uq_request", columnNames = {"event_id", "requester_id"})
-})
 public class ParticipationRequest {
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
