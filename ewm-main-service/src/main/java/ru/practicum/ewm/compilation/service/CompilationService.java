@@ -6,6 +6,8 @@ import ru.practicum.ewm.compilation.dto.UpdateCompilationRequest;
 
 public interface CompilationService {
     CompilationDto create(NewCompilationDto dto);
+
     CompilationDto update(Long compId, UpdateCompilationRequest dto);
+
     void delete(Long compId);
 }
