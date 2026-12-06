@@ -1,24 +1,26 @@
 package ru.practicum.ewm.compilation.service;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Limit;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import ru.practicum.ewm.compilation.dal.mappers.CompilationMapper;
 import ru.practicum.ewm.compilation.dto.CompilationDto;
 import ru.practicum.ewm.compilation.dto.NewCompilationDto;
 import ru.practicum.ewm.compilation.dto.UpdateCompilationRequest;
 import ru.practicum.ewm.compilation.model.Compilation;
 import ru.practicum.ewm.compilation.repository.CompilationRepository;
-import ru.practicum.ewm.event.dto.EventShortDto;
-import ru.practicum.ewm.event.EventRepository;
+import ru.practicum.ewm.event.dal.mappers.EventMapper;
+import ru.practicum.ewm.event.dto.EventPublicDto;
+import ru.practicum.ewm.event.repository.EventRepository;
 import ru.practicum.ewm.exception.ConflictException;
 import ru.practicum.ewm.exception.NotFoundException;
-import ru.practicum.ewm.model.Event;
-import ru.practicum.ewm.user.dto.UserShortDto;
-import ru.practicum.ewm.dto.CategoryDto;
+import ru.practicum.ewm.event.model.Event;
 
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+
 
 @Service
 @RequiredArgsConstructor
@@ -27,6 +29,8 @@ public class CompilationServiceImpl implements CompilationService {
 
     private final CompilationRepository compilationRepository;
     private final EventRepository eventRepository;
+    private final CompilationMapper compilationMapper;
+    private final EventMapper eventMapper;
 
     @Override
     @Transactional
@@ -76,6 +80,18 @@ public class CompilationServiceImpl implements CompilationService {
         }
 
         return toDto(compilationRepository.save(compilation));
+
+    }
+
+    public CompilationDto getCompilationById(long id) {
+        return compilationMapper.toDto(compilationRepository.findById(id).orElseThrow(()
+                -> new NotFoundException("Compilation with id=" + id + " was not found")));
+    }
+
+    public List<CompilationDto> getCompilations(Boolean pinned, int from, int size) {
+        return compilationRepository.findByPinnedAndIdGreaterThanOrderByIdAsc(pinned, from, Limit.of(size)).stream()
+                .map(compilationMapper::toDto)
+                .toList();
     }
 
     @Override
@@ -88,8 +104,8 @@ public class CompilationServiceImpl implements CompilationService {
     }
 
     private CompilationDto toDto(Compilation compilation) {
-        List<EventShortDto> eventDtos = compilation.getEvents().stream()
-                .map(this::toShortDto)
+        List<EventPublicDto> eventDtos = compilation.getEvents().stream()
+                .map(eventMapper::toPublicDto)
                 .toList();
 
         return CompilationDto.builder()
@@ -97,26 +113,6 @@ public class CompilationServiceImpl implements CompilationService {
                 .pinned(compilation.getPinned())
                 .title(compilation.getTitle())
                 .events(eventDtos)
-                .build();
-    }
-
-    private EventShortDto toShortDto(Event event) {
-        return EventShortDto.builder()
-                .id(event.getId())
-                .annotation(event.getAnnotation())
-                .category(CategoryDto.builder()
-                        .id(event.getCategory().getId())
-                        .name(event.getCategory().getName())
-                        .build())
-                .confirmedRequests(0L)
-                .eventDate(event.getEventDate())
-                .initiator(UserShortDto.builder()
-                        .id(event.getInitiator().getId())
-                        .name(event.getInitiator().getName())
-                        .build())
-                .paid(event.getPaid())
-                .title(event.getTitle())
-                .views(0L)
                 .build();
     }
 }

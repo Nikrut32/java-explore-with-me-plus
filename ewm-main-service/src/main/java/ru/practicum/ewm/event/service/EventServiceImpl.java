@@ -1,4 +1,4 @@
-package ru.practicum.ewm.event;
+package ru.practicum.ewm.event.service;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.persistence.EntityManager;
@@ -10,6 +10,7 @@ import jakarta.persistence.criteria.Root;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.http.ResponseEntity;
@@ -17,15 +18,17 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import ru.practicum.ewm.StatsClient;
 import ru.practicum.ewm.ViewStats;
-import ru.practicum.ewm.category.CategoryRepository;
+import ru.practicum.ewm.categories.model.Category;
+import ru.practicum.ewm.category.CategoryAdminRepository;
 import ru.practicum.ewm.dto.CategoryDto;
 import ru.practicum.ewm.dto.LocationDto;
-import ru.practicum.ewm.event.dto.EventFullDto;
-import ru.practicum.ewm.event.dto.EventShortDto;
-import ru.practicum.ewm.event.dto.NewEventDto;
-import ru.practicum.ewm.event.dto.UpdateEventAdminRequest;
-import ru.practicum.ewm.event.dto.UpdateEventUserRequest;
+import ru.practicum.ewm.event.model.Event;
+import ru.practicum.ewm.event.model.EventState;
+import ru.practicum.ewm.event.repository.EventRepository;
+import ru.practicum.ewm.event.dal.mappers.EventMapper;
+import ru.practicum.ewm.event.dto.*;
 import ru.practicum.ewm.event.model.UserStateAction;
+import ru.practicum.ewm.event.repository.EventSpecification;
 import ru.practicum.ewm.exception.BadRequestException;
 import ru.practicum.ewm.exception.ConflictException;
 import ru.practicum.ewm.exception.NotFoundException;
@@ -55,7 +58,7 @@ public class EventServiceImpl implements EventService {
 
     private final EventRepository eventRepository;
     private final UserRepository userRepository;
-    private final CategoryRepository categoryRepository;
+    private final CategoryAdminRepository categoryRepository;
     private final RequestRepository requestRepository;
     private final EventMapper eventMapper;
     private final StatsClient statsClient;
@@ -90,6 +93,7 @@ public class EventServiceImpl implements EventService {
         validateEventDate(newEventDto.getEventDate(), now);
 
         Event event = eventMapper.toEntity(newEventDto, category, initiator, now);
+        event.setViews(0L);
         Event saved = eventRepository.save(event);
         log.info("Создано событие id={} пользователем userId={}", saved.getId(), userId);
 
@@ -164,10 +168,70 @@ public class EventServiceImpl implements EventService {
         return eventMapper.toFullDto(updated, confirmed, views);
     }
 
+    @Override
+    public List<EventPublicDto> findEvents(EventSearchParamsDto params) {
+        int from = (params.getFrom() == null || params.getFrom() < 0) ? 0 : params.getFrom();
+        int size = (params.getSize() == null || params.getSize() <= 0) ? 10 : params.getSize();
+
+        Sort sorting = Sort.unsorted();
+        if ("EVENT_DATE".equalsIgnoreCase(params.getSort())) {
+            sorting = Sort.by(Sort.Direction.ASC, "eventDate");
+        } else if ("VIEWS".equalsIgnoreCase(params.getSort())) {
+            sorting = Sort.by(Sort.Direction.DESC, "views");
+        }
+
+        int pageNumber = from / size;
+        Pageable pageable = PageRequest.of(pageNumber, size, sorting);
+
+        LocalDateTime rangeStart = params.getRangeStart();
+        if (rangeStart == null) {
+            rangeStart = LocalDateTime.now();
+        }
+        LocalDateTime rangeEnd = params.getRangeEnd();
+
+        Specification<Event> spec = EventSpecification.getSpecification(
+                params.getText(),
+                params.getCategories(),
+                params.getPaid(),
+                rangeStart,
+                rangeEnd,
+                params.getOnlyAvailable()
+        );
+
+        if (params.getRangeStart() != null && params.getRangeEnd() != null && params.getRangeStart().isAfter(params.getRangeEnd())) {
+            throw new BadRequestException("Date parameter error");
+        }
+
+        return eventRepository.findAll(spec, pageable).getContent().stream()
+                .peek(event -> updateAdmin(event.getId(),
+                        UpdateEventAdminRequest.builder().views(event.getViews() + 1).build()))
+                .map(eventMapper::toPublicDto)
+                .toList();
+    }
+
+    @Override
+    public EventPublicDto findEventById (Long id) {
+        Event event = eventRepository.findById(id).orElseThrow(()
+                -> new NotFoundException("Event with id=" + id + " was not found"));
+
+        if (event.getState() != EventState.PUBLISHED) {
+            throw new NotFoundException("Event not published yet");
+        }
+
+        long views = event.getViews() + 1;
+
+        updateAdmin(id,
+                UpdateEventAdminRequest.builder().views(views).build());
+
+        event.setViews(views);
+
+        return eventMapper.toPublicDto(event);
+    }
+
 
     private void validateEventDate(LocalDateTime eventDate, LocalDateTime now) {
         if (eventDate.isBefore(now.plusHours(MIN_HOURS_BEFORE_EVENT))) {
-            throw new ConflictException("Дата и время начала события должны быть не раньше чем через 2 часа от текущего момента");
+            throw new BadRequestException("Дата и время начала события должны быть не раньше чем через 2 часа от текущего момента");
         }
     }
 
@@ -304,6 +368,9 @@ public class EventServiceImpl implements EventService {
             event.setTitle(dto.getTitle());
         }
         if (dto.getEventDate() != null) {
+            if (dto.getEventDate().isBefore(LocalDateTime.now())) {
+                throw new BadRequestException("Problem with the date event");
+            }
             event.setEventDate(dto.getEventDate());
         }
 
@@ -327,6 +394,10 @@ public class EventServiceImpl implements EventService {
                     event.setState(EventState.CANCELED);
                 }
             }
+        }
+
+        if (dto.getViews() != null) {
+            event.setViews(dto.getViews());
         }
 
         return toFullDtoAdmin(eventRepository.save(event));

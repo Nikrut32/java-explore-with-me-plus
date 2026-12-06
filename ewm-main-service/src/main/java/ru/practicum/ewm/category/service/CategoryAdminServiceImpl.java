@@ -4,9 +4,9 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import ru.practicum.ewm.category.dto.NewCategoryDto;
-import ru.practicum.ewm.model.Category;
-import ru.practicum.ewm.category.CategoryRepository;
-import ru.practicum.ewm.event.EventRepository;
+import ru.practicum.ewm.categories.model.Category;
+import ru.practicum.ewm.category.CategoryAdminRepository;
+import ru.practicum.ewm.event.repository.EventRepository;
 import ru.practicum.ewm.exception.ConflictException;
 import ru.practicum.ewm.exception.NotFoundException;
 import ru.practicum.ewm.dto.CategoryDto;
@@ -14,9 +14,9 @@ import ru.practicum.ewm.dto.CategoryDto;
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
-public class CategoryServiceImpl implements CategoryService {
+public class CategoryAdminServiceImpl implements CategoryAdminService {
 
-    private final CategoryRepository categoryRepository;
+    private final CategoryAdminRepository categoryRepository;
     private final EventRepository eventRepository;
 
     @Override

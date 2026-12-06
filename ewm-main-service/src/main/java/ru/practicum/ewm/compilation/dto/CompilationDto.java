@@ -4,7 +4,7 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import ru.practicum.ewm.event.dto.EventShortDto;
+import ru.practicum.ewm.event.dto.EventPublicDto;
 
 import java.util.List;
 
@@ -16,5 +16,5 @@ public class CompilationDto {
     private Long id;
     private Boolean pinned;
     private String title;
-    private List<EventShortDto> events;
+    private List<EventPublicDto> events;
 }

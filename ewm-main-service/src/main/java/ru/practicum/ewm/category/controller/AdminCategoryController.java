@@ -5,7 +5,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import ru.practicum.ewm.category.dto.NewCategoryDto;
-import ru.practicum.ewm.category.service.CategoryService;
+import ru.practicum.ewm.category.service.CategoryAdminService;
 import ru.practicum.ewm.dto.CategoryDto;
 
 
@@ -14,7 +14,7 @@ import ru.practicum.ewm.dto.CategoryDto;
 @RequiredArgsConstructor
 public class AdminCategoryController {
 
-    private final CategoryService categoryService;
+    private final CategoryAdminService categoryService;
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)

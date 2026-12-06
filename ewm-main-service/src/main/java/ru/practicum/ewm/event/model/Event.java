@@ -1,7 +1,10 @@
-package ru.practicum.ewm.model;
+package ru.practicum.ewm.event.model;
 
 import jakarta.persistence.*;
 import lombok.*;
+import ru.practicum.ewm.categories.model.Category;
+import ru.practicum.ewm.model.Location;
+import ru.practicum.ewm.model.User;
 
 import java.time.LocalDateTime;
 
@@ -53,10 +56,15 @@ public class Event {
     @Column(name = "request_moderation", nullable = false)
     private Boolean requestModeration;
 
+    @Column(name = "confirmed_requests")
+    private Long confirmedRequests;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
     private EventState state;
 
     @Column(nullable = false, length = 120)
     private String title;
+
+    private Long views;
 }

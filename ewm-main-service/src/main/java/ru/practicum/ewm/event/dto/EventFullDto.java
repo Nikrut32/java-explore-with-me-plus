@@ -11,7 +11,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 import ru.practicum.ewm.dto.CategoryDto;
 import ru.practicum.ewm.dto.LocationDto;
-import ru.practicum.ewm.model.EventState;
+import ru.practicum.ewm.event.model.EventState;
 import ru.practicum.ewm.user.dto.UserShortDto;
 
 @Getter

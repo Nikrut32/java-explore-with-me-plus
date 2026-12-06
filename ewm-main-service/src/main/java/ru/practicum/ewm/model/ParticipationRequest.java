@@ -2,6 +2,7 @@ package ru.practicum.ewm.model;
 
 import jakarta.persistence.*;
 import lombok.*;
+import ru.practicum.ewm.event.model.Event;
 
 import java.time.LocalDateTime;
 

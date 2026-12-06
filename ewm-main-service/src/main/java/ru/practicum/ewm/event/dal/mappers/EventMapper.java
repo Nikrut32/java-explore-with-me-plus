@@ -1,16 +1,18 @@
-package ru.practicum.ewm.event;
+package ru.practicum.ewm.event.dal.mappers;
 
 import java.time.LocalDateTime;
 
 import org.springframework.stereotype.Component;
 import ru.practicum.ewm.dto.CategoryDto;
 import ru.practicum.ewm.dto.LocationDto;
+import ru.practicum.ewm.dto.UserDto;
 import ru.practicum.ewm.event.dto.EventFullDto;
+import ru.practicum.ewm.event.dto.EventPublicDto;
 import ru.practicum.ewm.event.dto.EventShortDto;
 import ru.practicum.ewm.event.dto.NewEventDto;
-import ru.practicum.ewm.model.Category;
-import ru.practicum.ewm.model.Event;
-import ru.practicum.ewm.model.EventState;
+import ru.practicum.ewm.categories.model.Category;
+import ru.practicum.ewm.event.model.Event;
+import ru.practicum.ewm.event.model.EventState;
 import ru.practicum.ewm.model.Location;
 import ru.practicum.ewm.model.User;
 import ru.practicum.ewm.user.dto.UserShortDto;
@@ -30,5 +32,30 @@ public class EventMapper {
 
     public EventShortDto toShortDto(Event event, Long confirmedRequests, Long views) {
         return EventShortDto.builder().id(event.getId()).annotation(event.getAnnotation()).category(CategoryDto.builder().id(event.getCategory().getId()).name(event.getCategory().getName()).build()).confirmedRequests(confirmedRequests).eventDate(event.getEventDate()).initiator(UserShortDto.builder().id(event.getInitiator().getId()).name(event.getInitiator().getName()).build()).paid(event.getPaid()).title(event.getTitle()).views(views).build();
+    }
+
+    public EventPublicDto toPublicDto(Event event) {
+        return EventPublicDto.builder()
+                .id(event.getId())
+                .annotation(event.getAnnotation())
+                .category(ru.practicum.ewm.categories.dto.CategoryDto.builder().id(event.getCategory().getId()).name(event.getCategory().getName()).build())
+                .confirmedRequests(event.getConfirmedRequests())
+                .eventDate(event.getEventDate())
+                .initiator(UserDto.builder().id(event.getInitiator().getId()).name(event.getInitiator().getName()).build())
+                .paid(event.getPaid())
+                .title(event.getTitle())
+                .description(event.getDescription())
+                .participantLimit(event.getParticipantLimit())
+                .state(event.getState())
+                .createdOn(event.getCreatedOn())
+                .publishedOn(event.getPublishedOn())
+                .views(event.getViews())
+                .location(toLocationDto(event.getLocation()))
+                .requestModeration(event.getRequestModeration())
+                .build();
+    }
+
+    private LocationDto toLocationDto(Location location) {
+        return LocationDto.builder().lat(location.getLat()).lon(location.getLon()).build();
     }
 }
