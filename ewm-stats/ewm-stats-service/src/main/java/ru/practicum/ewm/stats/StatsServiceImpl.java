@@ -2,7 +2,9 @@ package ru.practicum.ewm.stats;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 import ru.practicum.ewm.EndpointHit;
 import ru.practicum.ewm.ViewStats;
 
@@ -32,7 +34,7 @@ public class StatsServiceImpl implements StatsService {
         log.info("Stats service get all stats request");
 
         if (start.isAfter(end)) {
-            throw new IllegalStateException("Start must be before or equal to end");
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Start must be in past");
         }
         log.debug("Check uris list is empty");
         Boolean isUrisExists = !uris.isEmpty();
