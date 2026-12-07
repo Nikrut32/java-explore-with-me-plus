@@ -13,7 +13,6 @@ import ru.practicum.ewm.categories.dto.CategoryDto;
 import ru.practicum.ewm.dto.LocationDto;
 import ru.practicum.ewm.dto.UserDto;
 import ru.practicum.ewm.event.model.EventState;
-import ru.practicum.ewm.model.Location;
 
 @Getter
 @Setter

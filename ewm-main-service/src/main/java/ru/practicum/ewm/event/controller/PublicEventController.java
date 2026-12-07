@@ -32,8 +32,7 @@ public class PublicEventController {
             @RequestParam(required = false, defaultValue = "false") Boolean onlyAvailable,
             @RequestParam(required = false) String sort,
             @RequestParam(required = false, defaultValue = "0") Integer from,
-            @RequestParam(required = false, defaultValue = "10") Integer size
-    ) {
+            @RequestParam(required = false, defaultValue = "10") Integer size) {
         EventSearchParamsDto params = EventSearchParamsDto.builder()
                 .text(text)
                 .categories(categories)
@@ -50,7 +49,7 @@ public class PublicEventController {
     }
 
     @GetMapping("/{id}")
-    public EventPublicDto findEventById (@PathVariable @Positive(message = "Идентификатор пользователя должен быть положительным") Long id) {
+    public EventPublicDto findEventById(@PathVariable @Positive(message = "Идентификатор пользователя должен быть положительным") Long id) {
         return eventService.findEventById(id);
     }
 }

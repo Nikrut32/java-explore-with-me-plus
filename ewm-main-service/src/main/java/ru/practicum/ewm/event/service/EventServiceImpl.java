@@ -80,7 +80,9 @@ public class EventServiceImpl implements EventService {
         Map<Long, Long> confirmedMap = getConfirmedCounts(eventIds);
         Map<Long, Long> viewsMap = getViewsCounts(eventIds);
 
-        return events.stream().map(event -> eventMapper.toShortDto(event, confirmedMap.getOrDefault(event.getId(), 0L), viewsMap.getOrDefault(event.getId(), 0L))).collect(Collectors.toList());
+        return events.stream().map(event -> eventMapper.toShortDto(event,
+                confirmedMap.getOrDefault(event.getId(), 0L),
+                viewsMap.getOrDefault(event.getId(), 0L))).collect(Collectors.toList());
     }
 
     @Override
@@ -118,7 +120,8 @@ public class EventServiceImpl implements EventService {
         Event event = findUserEventOrThrow(userId, eventId);
 
         if (event.getState() == EventState.PUBLISHED) {
-            throw new ConflictException("Изменять можно только отмененные события или события в состоянии ожидания модерации");
+            throw new ConflictException("Изменять можно только отмененные события или события" +
+                    " в состоянии ожидания модерации");
         }
 
         LocalDateTime now = LocalDateTime.now();
@@ -198,7 +201,8 @@ public class EventServiceImpl implements EventService {
                 params.getOnlyAvailable()
         );
 
-        if (params.getRangeStart() != null && params.getRangeEnd() != null && params.getRangeStart().isAfter(params.getRangeEnd())) {
+        if (params.getRangeStart() != null && params.getRangeEnd() != null &&
+                params.getRangeStart().isAfter(params.getRangeEnd())) {
             throw new BadRequestException("Date parameter error");
         }
 
@@ -210,7 +214,7 @@ public class EventServiceImpl implements EventService {
     }
 
     @Override
-    public EventPublicDto findEventById (Long id) {
+    public EventPublicDto findEventById(Long id) {
         Event event = eventRepository.findById(id).orElseThrow(()
                 -> new NotFoundException("Event with id=" + id + " was not found"));
 
@@ -231,25 +235,30 @@ public class EventServiceImpl implements EventService {
 
     private void validateEventDate(LocalDateTime eventDate, LocalDateTime now) {
         if (eventDate.isBefore(now.plusHours(MIN_HOURS_BEFORE_EVENT))) {
-            throw new BadRequestException("Дата и время начала события должны быть не раньше чем через 2 часа от текущего момента");
+            throw new BadRequestException("Дата и время начала события должны быть не " +
+                    "раньше чем через 2 часа от текущего момента");
         }
     }
 
     private User findUserOrThrow(Long userId) {
-        return userRepository.findById(userId).orElseThrow(() -> new NotFoundException("Пользователь с id=" + userId + " не найден"));
+        return userRepository.findById(userId).orElseThrow(() ->
+                new NotFoundException("Пользователь с id=" + userId + " не найден"));
     }
 
     private Category findCategoryOrThrow(Long categoryId) {
-        return categoryRepository.findById(categoryId).orElseThrow(() -> new NotFoundException("Категория с id=" + categoryId + " не найдена"));
+        return categoryRepository.findById(categoryId).orElseThrow(() ->
+                new NotFoundException("Категория с id=" + categoryId + " не найдена"));
     }
 
     private Event findUserEventOrThrow(Long userId, Long eventId) {
-        return eventRepository.findByIdAndInitiatorId(eventId, userId).orElseThrow(() -> new NotFoundException("Событие с id=" + eventId + " у пользователя с id=" + userId + " не найдено"));
+        return eventRepository.findByIdAndInitiatorId(eventId, userId).orElseThrow(() ->
+                new NotFoundException("Событие с id=" + eventId + " у пользователя с id=" + userId + " не найдено"));
     }
 
     private Map<Long, Long> getConfirmedCounts(List<Long> eventIds) {
         Map<Long, Long> result = new HashMap<>();
-        for (RequestRepository.ConfirmedCountProjection row : requestRepository.countConfirmedByEventIds(eventIds, RequestStatus.CONFIRMED)) {
+        for (RequestRepository.ConfirmedCountProjection row :
+                requestRepository.countConfirmedByEventIds(eventIds, RequestStatus.CONFIRMED)) {
             result.put(row.getEventId(), row.getCnt());
         }
         return result;
@@ -327,8 +336,15 @@ public class EventServiceImpl implements EventService {
                 .setMaxResults(size)
                 .getResultList();
 
+        Map<Long, Long> confirmedMap = requestRepository
+                .countConfirmedByEventIds(events.stream()
+                        .map(Event::getId)
+                        .toList(), RequestStatus.CONFIRMED).stream()
+                .collect(Collectors.toMap(RequestRepository.ConfirmedCountProjection::getEventId,
+                        RequestRepository.ConfirmedCountProjection::getCnt));
+
         return events.stream()
-                .map(this::toFullDtoAdmin)
+                .map(event ->  toFullDtoAdmin(event, confirmedMap.getOrDefault(event.getId(), 0L)))
                 .toList();
     }
 
@@ -343,7 +359,8 @@ public class EventServiceImpl implements EventService {
         }
         if (dto.getCategory() != null) {
             Category category = categoryRepository.findById(dto.getCategory())
-                    .orElseThrow(() -> new NotFoundException("Category with id=" + dto.getCategory() + " was not found"));
+                    .orElseThrow(() -> new NotFoundException("Category with id="
+                            + dto.getCategory() + " was not found"));
             event.setCategory(category);
         }
         if (dto.getDescription() != null) {
@@ -378,18 +395,20 @@ public class EventServiceImpl implements EventService {
             switch (dto.getStateAction()) {
                 case PUBLISH_EVENT -> {
                     if (event.getState() != EventState.PENDING) {
-                        throw new ConflictException("Cannot publish the event because it's not in the right state: " + event.getState());
+                        throw new ConflictException("Cannot publish the event because it's not in the right state: "
+                                + event.getState());
                     }
                     if (event.getEventDate().isBefore(LocalDateTime.now().plusHours(1))) {
-                        throw new ConflictException("Field: eventDate. Error: должно содержать дату, которая еще не наступила. Value: "
-                                + event.getEventDate().format(FORMATTER));
+                        throw new ConflictException("Field: eventDate. Error: должно содержать дату, " +
+                                "которая еще не наступила. Value: " + event.getEventDate().format(FORMATTER));
                     }
                     event.setState(EventState.PUBLISHED);
                     event.setPublishedOn(LocalDateTime.now());
                 }
                 case REJECT_EVENT -> {
                     if (event.getState() == EventState.PUBLISHED) {
-                        throw new ConflictException("Cannot reject the event because it's not in the right state: " + event.getState());
+                        throw new ConflictException("Cannot reject the event because it's not in the right state: "
+                                + event.getState());
                     }
                     event.setState(EventState.CANCELED);
                 }
@@ -400,10 +419,15 @@ public class EventServiceImpl implements EventService {
             event.setViews(dto.getViews());
         }
 
-        return toFullDtoAdmin(eventRepository.save(event));
+        Event saved = eventRepository.save(event);
+        long confirmed = requestRepository.countByEventIdAndStatus(
+                saved.getId(), RequestStatus.CONFIRMED
+        );
+
+        return toFullDtoAdmin(saved, confirmed);
     }
 
-    private EventFullDto toFullDtoAdmin(Event event) {
+    private EventFullDto toFullDtoAdmin(Event event, Long confirmed) {
         return EventFullDto.builder()
                 .id(event.getId())
                 .annotation(event.getAnnotation())
@@ -411,7 +435,7 @@ public class EventServiceImpl implements EventService {
                         .id(event.getCategory().getId())
                         .name(event.getCategory().getName())
                         .build())
-                .confirmedRequests(0L)
+                .confirmedRequests(confirmed)
                 .createdOn(event.getCreatedOn())
                 .description(event.getDescription())
                 .eventDate(event.getEventDate())
@@ -429,7 +453,7 @@ public class EventServiceImpl implements EventService {
                 .requestModeration(event.getRequestModeration())
                 .state(event.getState())
                 .title(event.getTitle())
-                .views(0L)
+                .views(event.getViews())
                 .build();
     }
 
@@ -437,7 +461,9 @@ public class EventServiceImpl implements EventService {
         try {
             return LocalDateTime.parse(value, FORMATTER);
         } catch (DateTimeParseException e) {
-            throw new BadRequestException("Failed to convert value of type java.lang.String to required type java.time.LocalDateTime; nested exception is java.time.format.DateTimeParseException: Text '" + value + "' could not be parsed");
+            throw new BadRequestException("Failed to convert value of type java.lang.String to required type" +
+                    " java.time.LocalDateTime; nested exception is java.time.format.DateTimeParseException: Text '"
+                    + value + "' could not be parsed");
         }
     }
 }

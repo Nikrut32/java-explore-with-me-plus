@@ -21,5 +21,5 @@ public interface EventService {
 
     List<EventPublicDto> findEvents(EventSearchParamsDto params);
 
-    EventPublicDto findEventById (Long id);
+    EventPublicDto findEventById(Long id);
 }
