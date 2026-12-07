@@ -35,6 +35,8 @@ public class StatsServiceImpl implements StatsService {
         Boolean isUrisExists = !uris.isEmpty();
 
         log.debug("Getting stats list");
-        return statsRepository.getStats(start, end, uris, isUrisExists, unique).stream().map(StatsMapper::toViewStats).toList();
+        return statsRepository.getStats(start, end, uris, isUrisExists, unique).stream()
+                .map(StatsMapper::toViewStats)
+                .toList();
     }
 }
