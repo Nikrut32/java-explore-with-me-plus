@@ -1,10 +1,13 @@
 package ru.practicum.ewm.event.controller;
 
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.constraints.Positive;
 import lombok.RequiredArgsConstructor;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
+import ru.practicum.ewm.EndpointHit;
+import ru.practicum.ewm.StatsClient;
 import ru.practicum.ewm.event.dto.EventPublicDto;
 import ru.practicum.ewm.event.dto.EventSearchParamsDto;
 import ru.practicum.ewm.event.service.EventService;
@@ -18,6 +21,7 @@ import java.util.List;
 @Validated
 public class PublicEventController {
 
+    private final StatsClient statsClient;
     private final EventService eventService;
 
     @GetMapping
@@ -32,7 +36,8 @@ public class PublicEventController {
             @RequestParam(required = false, defaultValue = "false") Boolean onlyAvailable,
             @RequestParam(required = false) String sort,
             @RequestParam(required = false, defaultValue = "0") Integer from,
-            @RequestParam(required = false, defaultValue = "10") Integer size) {
+            @RequestParam(required = false, defaultValue = "10") Integer size,
+            HttpServletRequest request) {
         EventSearchParamsDto params = EventSearchParamsDto.builder()
                 .text(text)
                 .categories(categories)
@@ -44,12 +49,29 @@ public class PublicEventController {
                 .from(from)
                 .size(size)
                 .build();
+        saveHit(request);
 
         return eventService.findEvents(params);
     }
 
     @GetMapping("/{id}")
-    public EventPublicDto findEventById(@PathVariable @Positive(message = "Идентификатор пользователя должен быть положительным") Long id) {
+    public EventPublicDto findEventById(
+            @PathVariable @Positive(message = "Идентификатор пользователя должен быть положительным") Long id,
+            HttpServletRequest request) {
+        saveHit(request);
+
         return eventService.findEventById(id);
+    }
+
+    private void saveHit(HttpServletRequest request) {
+        EndpointHit hit = new EndpointHit(
+                null,
+                "ewm-main-service",
+                request.getRequestURI(),
+                request.getRemoteAddr(),
+                LocalDateTime.now()
+        );
+
+        statsClient.addStats(hit);
     }
 }

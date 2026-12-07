@@ -31,6 +31,9 @@ public class StatsServiceImpl implements StatsService {
     public List<ViewStats> getAllStats(LocalDateTime start, LocalDateTime end, List<String> uris, Boolean unique) {
         log.info("Stats service get all stats request");
 
+        if (start.isAfter(end)) {
+            throw new IllegalStateException("Start must be before or equal to end");
+        }
         log.debug("Check uris list is empty");
         Boolean isUrisExists = !uris.isEmpty();
 
