@@ -34,7 +34,7 @@ public class StatsServiceImpl implements StatsService {
         log.info("Stats service get all stats request");
 
         if (start.isAfter(end)) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Start must be in past");
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Start must be in past");
         }
         log.debug("Check uris list is empty");
         Boolean isUrisExists = !uris.isEmpty();
