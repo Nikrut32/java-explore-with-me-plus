@@ -1,0 +1,64 @@
+package ru.practicum.ewm.user.service;
+
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import ru.practicum.ewm.exception.ConflictException;
+import ru.practicum.ewm.exception.NotFoundException;
+import ru.practicum.ewm.user.dto.NewUserRequest;
+import ru.practicum.ewm.user.dto.UserDto;
+import ru.practicum.ewm.model.User;
+import ru.practicum.ewm.user.UserRepository;
+
+import java.util.List;
+
+@Service
+@RequiredArgsConstructor
+@Transactional(readOnly = true)
+public class UserServiceImpl implements UserService {
+
+    private final UserRepository userRepository;
+
+    @Override
+    @Transactional
+    public UserDto create(NewUserRequest request) {
+        if (userRepository.existsByEmail(request.getEmail())) {
+            throw new ConflictException(
+                    "could not execute statement; SQL [n/a]; constraint [uq_email]; " +
+                            "nested exception is org.hibernate.exception.ConstraintViolationException: could not execute statement");
+        }
+        User user = User.builder()
+                .name(request.getName())
+                .email(request.getEmail())
+                .build();
+        return toDto(userRepository.save(user));
+    }
+
+    @Override
+    public List<UserDto> getUsers(List<Long> ids, int from, int size) {
+        List<User> users;
+        if (ids == null || ids.isEmpty()) {
+            users = userRepository.findAllWithOffset(from, size);
+        } else {
+            users = userRepository.findAllByIdIn(ids, from, size);
+        }
+        return users.stream().map(this::toDto).toList();
+    }
+
+    @Override
+    @Transactional
+    public void delete(Long userId) {
+        if (!userRepository.existsById(userId)) {
+            throw new NotFoundException("User with id=" + userId + " was not found");
+        }
+        userRepository.deleteById(userId);
+    }
+
+    private UserDto toDto(User user) {
+        return UserDto.builder()
+                .id(user.getId())
+                .name(user.getName())
+                .email(user.getEmail())
+                .build();
+    }
+}
