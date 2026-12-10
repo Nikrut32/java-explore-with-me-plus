@@ -23,9 +23,7 @@ public class UserServiceImpl implements UserService {
     @Transactional
     public UserDto create(NewUserRequest request) {
         if (userRepository.existsByEmail(request.getEmail())) {
-            throw new ConflictException(
-                    "could not execute statement; SQL [n/a]; constraint [uq_email]; " +
-                            "nested exception is org.hibernate.exception.ConstraintViolationException: could not execute statement");
+            throw new ConflictException("User with email " + request.getEmail() + " already exists");
         }
         User user = User.builder()
                 .name(request.getName())

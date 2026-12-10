@@ -72,8 +72,7 @@ public class ErrorHandler {
     @ExceptionHandler(DataIntegrityViolationException.class)
     @ResponseStatus(HttpStatus.CONFLICT)
     public ApiError handleDataIntegrityViolation(DataIntegrityViolationException e) {
-        String message = e.getMostSpecificCause().getMessage();
-        log.warn("409 DataIntegrityViolation: {}", message);
+        String message = "Integrity constraint has been violated.";
         return ApiError.builder().errors(Collections.emptyList()).message(message).reason("Нарушено ограничение целостности данных.").status(HttpStatus.CONFLICT.name()).timestamp(LocalDateTime.now()).build();
     }
 }

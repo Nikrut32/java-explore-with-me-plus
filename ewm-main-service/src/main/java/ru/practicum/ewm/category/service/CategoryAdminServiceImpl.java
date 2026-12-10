@@ -23,9 +23,7 @@ public class CategoryAdminServiceImpl implements CategoryAdminService {
     @Transactional
     public CategoryDto create(NewCategoryDto dto) {
         if (categoryRepository.existsByName(dto.getName())) {
-            throw new ConflictException(
-                    "could not execute statement; SQL [n/a]; constraint [uq_category_name]; " +
-                            "nested exception is org.hibernate.exception.ConstraintViolationException: could not execute statement");
+            throw new ConflictException("Category with name " + dto.getName() + " already exists");
         }
         Category category = Category.builder().name(dto.getName()).build();
         return toDto(categoryRepository.save(category));
@@ -38,9 +36,7 @@ public class CategoryAdminServiceImpl implements CategoryAdminService {
                 .orElseThrow(() -> new NotFoundException("Category with id=" + catId + " was not found"));
 
         if (!category.getName().equals(dto.getName()) && categoryRepository.existsByName(dto.getName())) {
-            throw new ConflictException(
-                    "could not execute statement; SQL [n/a]; constraint [uq_category_name]; " +
-                            "nested exception is org.hibernate.exception.ConstraintViolationException: could not execute statement");
+            throw new ConflictException("Category with name " + dto.getName() + " already exists");
         }
 
         category.setName(dto.getName());

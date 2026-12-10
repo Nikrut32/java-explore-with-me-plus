@@ -36,9 +36,7 @@ public class CompilationServiceImpl implements CompilationService {
     @Transactional
     public CompilationDto create(NewCompilationDto dto) {
         if (compilationRepository.existsByTitle(dto.getTitle())) {
-            throw new ConflictException(
-                    "could not execute statement; SQL [n/a]; constraint [uq_compilation_name]; " +
-                            "nested exception is org.hibernate.exception.ConstraintViolationException: could not execute statement");
+            throw new ConflictException("Compilation with title " + dto.getTitle() + " already exists");
         }
 
         Set<Event> events = new HashSet<>();
@@ -63,9 +61,7 @@ public class CompilationServiceImpl implements CompilationService {
 
         if (dto.getTitle() != null) {
             if (!compilation.getTitle().equals(dto.getTitle()) && compilationRepository.existsByTitle(dto.getTitle())) {
-                throw new ConflictException(
-                        "could not execute statement; SQL [n/a]; constraint [uq_compilation_name]; " +
-                                "nested exception is org.hibernate.exception.ConstraintViolationException: could not execute statement");
+                throw new ConflictException("Compilation with title " + dto.getTitle() + " already exists");
             }
             compilation.setTitle(dto.getTitle());
         }
