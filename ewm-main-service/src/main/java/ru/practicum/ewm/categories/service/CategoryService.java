@@ -1,6 +1,5 @@
 package ru.practicum.ewm.categories.service;
 
-import org.springframework.data.domain.Limit;
 import ru.practicum.ewm.categories.dto.CategoryDto;
 
 import java.util.List;
