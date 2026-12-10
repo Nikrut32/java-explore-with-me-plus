@@ -64,9 +64,6 @@ public class EventServiceImpl implements EventService {
     private final StatsClient statsClient;
     private final ObjectMapper objectMapper;
 
-    @PersistenceContext
-    private EntityManager entityManager;
-
     @Override
     public List<EventShortDto> getUserEvents(Long userId, int from, int size) {
         findUserOrThrow(userId);
@@ -323,21 +320,8 @@ public class EventServiceImpl implements EventService {
             return cb.and(predicates.toArray(new Predicate[0]));
         };
 
-        CriteriaBuilder cb = entityManager.getCriteriaBuilder();
-        CriteriaQuery<Event> query = cb.createQuery(Event.class);
-        Root<Event> root = query.from(Event.class);
-
-        Predicate predicate = spec.toPredicate(root, query, cb);
-        if (predicate != null) {
-            query.where(predicate);
-        }
-
-        query.orderBy(cb.asc(root.get("id")));
-
-        List<Event> events = entityManager.createQuery(query)
-                .setFirstResult(from)
-                .setMaxResults(size)
-                .getResultList();
+        Pageable pageable = PageRequest.of(from / size, size, Sort.by("id").ascending());
+        List<Event> events = eventRepository.findAll(spec, pageable).getContent();
 
         Map<Long, Long> confirmedMap = getConfirmedCounts(events.stream().map(Event::getId).toList());
         Map<Long, Long> viewsMap = getViewsCounts(events.stream().map(Event::getId).toList());

@@ -13,7 +13,7 @@ import ru.practicum.ewm.event.model.Event;
 public interface EventRepository extends JpaRepository<Event, Long>, JpaSpecificationExecutor<Event> {
 
     boolean existsByCategoryId(Long categoryId);
-
+    @EntityGraph(attributePaths = {"category", "initiator"})
     Page<Event> findAllByInitiatorId(Long initiatorId, Pageable pageable);
 
     Optional<Event> findByIdAndInitiatorId(Long eventId, Long initiatorId);
