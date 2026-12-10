@@ -6,7 +6,7 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import ru.practicum.ewm.model.Location;
+import ru.practicum.ewm.dto.LocationDto;
 
 import java.time.LocalDateTime;
 
@@ -27,7 +27,7 @@ public class UpdateEventAdminRequest {
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private LocalDateTime eventDate;
 
-    private Location location;
+    private LocationDto location;
     private Boolean paid;
     private Integer participantLimit;
     private Boolean requestModeration;
@@ -35,8 +35,6 @@ public class UpdateEventAdminRequest {
 
     @Size(min = 3, max = 120, message = "должно быть от 3 до 120 символов")
     private String title;
-
-    private Long views;
 
     public enum StateAction {
         PUBLISH_EVENT,

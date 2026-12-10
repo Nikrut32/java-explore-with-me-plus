@@ -369,10 +369,7 @@ public class EventServiceImpl implements EventService {
             event.setDescription(dto.getDescription());
         }
         if (dto.getLocation() != null) {
-            Location newLoc = new Location();
-            newLoc.setLat(dto.getLocation().getLat());
-            newLoc.setLon(dto.getLocation().getLon());
-            event.setLocation(newLoc);
+            event.setLocation(eventMapper.toLocationEntity(dto.getLocation()));
         }
         if (dto.getPaid() != null) {
             event.setPaid(dto.getPaid());

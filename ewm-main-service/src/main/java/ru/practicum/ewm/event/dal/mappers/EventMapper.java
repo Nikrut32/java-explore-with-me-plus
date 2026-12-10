@@ -58,4 +58,12 @@ public class EventMapper {
     private LocationDto toLocationDto(Location location) {
         return LocationDto.builder().lat(location.getLat()).lon(location.getLon()).build();
     }
+
+    public Location toLocationEntity(LocationDto dto) {
+        if (dto == null) return null;
+        return Location.builder()
+                .lat(dto.getLat())
+                .lon(dto.getLon())
+                .build();
+    }
 }
