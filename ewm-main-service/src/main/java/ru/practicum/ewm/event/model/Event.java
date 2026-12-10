@@ -56,9 +56,6 @@ public class Event {
     @Column(name = "request_moderation", nullable = false)
     private Boolean requestModeration;
 
-    @Column(name = "confirmed_requests")
-    private Long confirmedRequests;
-
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
     private EventState state;
@@ -66,5 +63,4 @@ public class Event {
     @Column(nullable = false, length = 120)
     private String title;
 
-    private Long views;
 }

@@ -95,7 +95,6 @@ public class EventServiceImpl implements EventService {
         validateEventDate(newEventDto.getEventDate(), now);
 
         Event event = eventMapper.toEntity(newEventDto, category, initiator, now);
-        event.setViews(0L);
         Event saved = eventRepository.save(event);
         log.info("Создано событие id={} пользователем userId={}", saved.getId(), userId);
 
@@ -179,8 +178,6 @@ public class EventServiceImpl implements EventService {
         Sort sorting = Sort.unsorted();
         if ("EVENT_DATE".equalsIgnoreCase(params.getSort())) {
             sorting = Sort.by(Sort.Direction.ASC, "eventDate");
-        } else if ("VIEWS".equalsIgnoreCase(params.getSort())) {
-            sorting = Sort.by(Sort.Direction.DESC, "views");
         }
 
         int pageNumber = from / size;
@@ -206,11 +203,21 @@ public class EventServiceImpl implements EventService {
             throw new BadRequestException("Date parameter error");
         }
 
-        return eventRepository.findAll(spec, pageable).getContent().stream()
-                .peek(event -> updateAdmin(event.getId(),
-                        UpdateEventAdminRequest.builder().views(event.getViews() + 1).build()))
-                .map(eventMapper::toPublicDto)
-                .toList();
+        List<Event> events = eventRepository.findAll(spec, pageable).getContent();
+        if (events.isEmpty()) {
+            return Collections.emptyList();
+        }
+
+        List<Long> eventIds = events.stream().map(Event::getId).collect(Collectors.toList());
+        Map<Long, Long> confirmedMap = getConfirmedCounts(eventIds);
+        Map<Long, Long> viewsMap = getViewsCounts(eventIds);
+
+        return events.stream()
+                .map(event -> eventMapper.toPublicDto(
+                        event,
+                        confirmedMap.getOrDefault(event.getId(), 0L),
+                        viewsMap.getOrDefault(event.getId(), 0L)))
+                .collect(Collectors.toList());
     }
 
     @Override
@@ -222,16 +229,11 @@ public class EventServiceImpl implements EventService {
             throw new NotFoundException("Event not published yet");
         }
 
-        long views = event.getViews() + 1;
+        long confirmed = requestRepository.countByEventIdAndStatus(id, RequestStatus.CONFIRMED);
+        long views = getViewsCounts(List.of(id)).getOrDefault(id, 0L);
 
-        updateAdmin(id,
-                UpdateEventAdminRequest.builder().views(views).build());
-
-        event.setViews(views);
-
-        return eventMapper.toPublicDto(event);
+        return eventMapper.toPublicDto(event, confirmed, views);
     }
-
 
     private void validateEventDate(LocalDateTime eventDate, LocalDateTime now) {
         if (eventDate.isBefore(now.plusHours(MIN_HOURS_BEFORE_EVENT))) {
@@ -255,7 +257,8 @@ public class EventServiceImpl implements EventService {
                 new NotFoundException("Событие с id=" + eventId + " у пользователя с id=" + userId + " не найдено"));
     }
 
-    private Map<Long, Long> getConfirmedCounts(List<Long> eventIds) {
+    public Map<Long, Long> getConfirmedCounts(List<Long> eventIds) {
+        if (eventIds.isEmpty()) return new HashMap<>();
         Map<Long, Long> result = new HashMap<>();
         for (RequestRepository.ConfirmedCountProjection row :
                 requestRepository.countConfirmedByEventIds(eventIds, RequestStatus.CONFIRMED)) {
@@ -264,7 +267,7 @@ public class EventServiceImpl implements EventService {
         return result;
     }
 
-    private Map<Long, Long> getViewsCounts(List<Long> eventIds) {
+    public Map<Long, Long> getViewsCounts(List<Long> eventIds) {
         Map<Long, Long> viewsByEventId = new HashMap<>();
         if (eventIds.isEmpty()) {
             return viewsByEventId;
@@ -336,15 +339,14 @@ public class EventServiceImpl implements EventService {
                 .setMaxResults(size)
                 .getResultList();
 
-        Map<Long, Long> confirmedMap = requestRepository
-                .countConfirmedByEventIds(events.stream()
-                        .map(Event::getId)
-                        .toList(), RequestStatus.CONFIRMED).stream()
-                .collect(Collectors.toMap(RequestRepository.ConfirmedCountProjection::getEventId,
-                        RequestRepository.ConfirmedCountProjection::getCnt));
+        Map<Long, Long> confirmedMap = getConfirmedCounts(events.stream().map(Event::getId).toList());
+        Map<Long, Long> viewsMap = getViewsCounts(events.stream().map(Event::getId).toList());
 
         return events.stream()
-                .map(event ->  toFullDtoAdmin(event, confirmedMap.getOrDefault(event.getId(), 0L)))
+                .map(event -> toFullDtoAdmin(
+                        event,
+                        confirmedMap.getOrDefault(event.getId(), 0L),
+                        viewsMap.getOrDefault(event.getId(), 0L)))
                 .toList();
     }
 
@@ -415,19 +417,16 @@ public class EventServiceImpl implements EventService {
             }
         }
 
-        if (dto.getViews() != null) {
-            event.setViews(dto.getViews());
-        }
-
         Event saved = eventRepository.save(event);
         long confirmed = requestRepository.countByEventIdAndStatus(
                 saved.getId(), RequestStatus.CONFIRMED
         );
+        long views = getViewsCounts(List.of(saved.getId())).getOrDefault(saved.getId(), 0L);
 
-        return toFullDtoAdmin(saved, confirmed);
+        return toFullDtoAdmin(saved, confirmed, views);
     }
 
-    private EventFullDto toFullDtoAdmin(Event event, Long confirmed) {
+    private EventFullDto toFullDtoAdmin(Event event, Long confirmed, Long views) {
         return EventFullDto.builder()
                 .id(event.getId())
                 .annotation(event.getAnnotation())
@@ -453,7 +452,7 @@ public class EventServiceImpl implements EventService {
                 .requestModeration(event.getRequestModeration())
                 .state(event.getState())
                 .title(event.getTitle())
-                .views(event.getViews())
+                .views(views)
                 .build();
     }
 

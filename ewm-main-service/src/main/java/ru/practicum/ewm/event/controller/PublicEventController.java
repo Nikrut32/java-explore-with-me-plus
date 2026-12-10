@@ -64,13 +64,12 @@ public class PublicEventController {
     }
 
     private void saveHit(HttpServletRequest request) {
-        EndpointHit hit = new EndpointHit(
-                null,
-                "ewm-main-service",
-                request.getRequestURI(),
-                request.getRemoteAddr(),
-                LocalDateTime.now()
-        );
+        EndpointHit hit = EndpointHit.builder()
+                .app("ewm-main-service")
+                .uri(request.getRequestURI())
+                .ip(request.getRemoteAddr())
+                .timestamp(LocalDateTime.now())
+                .build();
 
         statsClient.addStats(hit);
     }

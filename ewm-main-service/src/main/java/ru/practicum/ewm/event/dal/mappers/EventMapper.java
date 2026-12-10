@@ -34,12 +34,12 @@ public class EventMapper {
         return EventShortDto.builder().id(event.getId()).annotation(event.getAnnotation()).category(CategoryDto.builder().id(event.getCategory().getId()).name(event.getCategory().getName()).build()).confirmedRequests(confirmedRequests).eventDate(event.getEventDate()).initiator(UserShortDto.builder().id(event.getInitiator().getId()).name(event.getInitiator().getName()).build()).paid(event.getPaid()).title(event.getTitle()).views(views).build();
     }
 
-    public EventPublicDto toPublicDto(Event event) {
+    public EventPublicDto toPublicDto(Event event, Long confirmedRequests, Long views) {
         return EventPublicDto.builder()
                 .id(event.getId())
                 .annotation(event.getAnnotation())
                 .category(ru.practicum.ewm.categories.dto.CategoryDto.builder().id(event.getCategory().getId()).name(event.getCategory().getName()).build())
-                .confirmedRequests(event.getConfirmedRequests())
+                .confirmedRequests(confirmedRequests)
                 .eventDate(event.getEventDate())
                 .initiator(UserDto.builder().id(event.getInitiator().getId()).name(event.getInitiator().getName()).build())
                 .paid(event.getPaid())
@@ -49,7 +49,7 @@ public class EventMapper {
                 .state(event.getState())
                 .createdOn(event.getCreatedOn())
                 .publishedOn(event.getPublishedOn())
-                .views(event.getViews())
+                .views(views)
                 .location(toLocationDto(event.getLocation()))
                 .requestModeration(event.getRequestModeration())
                 .build();

@@ -105,7 +105,7 @@ public class CompilationServiceImpl implements CompilationService {
 
     private CompilationDto toDto(Compilation compilation) {
         List<EventPublicDto> eventDtos = compilation.getEvents().stream()
-                .map(eventMapper::toPublicDto)
+                .map(event -> eventMapper.toPublicDto(event, 0L, 0L))
                 .toList();
 
         return CompilationDto.builder()

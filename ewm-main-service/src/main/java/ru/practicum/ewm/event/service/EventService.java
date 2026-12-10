@@ -1,6 +1,8 @@
 package ru.practicum.ewm.event.service;
 
 import java.util.List;
+import java.util.Map;
+
 
 import ru.practicum.ewm.event.dto.*;
 
@@ -22,4 +24,8 @@ public interface EventService {
     List<EventPublicDto> findEvents(EventSearchParamsDto params);
 
     EventPublicDto findEventById(Long id);
+
+    Map<Long, Long> getConfirmedCounts(List<Long> eventIds);
+
+    Map<Long, Long> getViewsCounts(List<Long> eventIds);
 }
