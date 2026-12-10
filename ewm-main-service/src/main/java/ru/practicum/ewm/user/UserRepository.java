@@ -11,9 +11,9 @@ public interface UserRepository extends JpaRepository<User, Long> {
 
     boolean existsByEmail(String email);
 
-    @Query(value = "SELECT * FROM users WHERE id IN :ids ORDER BY id OFFSET :offset LIMIT :limit", nativeQuery = true)
+    @Query(value = "SELECT * FROM users WHERE id IN :ids ORDER BY id LIMIT :limit OFFSET :offset", nativeQuery = true)
     List<User> findAllByIdIn(@Param("ids") List<Long> ids, @Param("offset") int offset, @Param("limit") int limit);
 
-    @Query(value = "SELECT * FROM users ORDER BY id OFFSET :offset LIMIT :limit", nativeQuery = true)
+    @Query(value = "SELECT * FROM users ORDER BY id LIMIT :limit OFFSET :offset", nativeQuery = true)
     List<User> findAllWithOffset(@Param("offset") int offset, @Param("limit") int limit);
 }

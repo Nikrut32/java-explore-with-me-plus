@@ -19,7 +19,7 @@ public class CategoriesController {
     @GetMapping
     public List<CategoryDto> getAllCategories(@RequestParam(defaultValue = "0") int from,
                                               @RequestParam(defaultValue = "10") int size) {
-        return categoryService.getCategories(from, Limit.of(size));
+        return categoryService.getCategories(from, size);
     }
 
     @GetMapping("/{id}")

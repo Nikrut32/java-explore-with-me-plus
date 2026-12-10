@@ -6,7 +6,7 @@ import ru.practicum.ewm.categories.dto.CategoryDto;
 import java.util.List;
 
 public interface CategoryService {
-    List<CategoryDto> getCategories(int lastId, Limit limit);
+    List<CategoryDto> getCategories(int lastId, int limit);
 
     CategoryDto getCategoryById(long id);
 }

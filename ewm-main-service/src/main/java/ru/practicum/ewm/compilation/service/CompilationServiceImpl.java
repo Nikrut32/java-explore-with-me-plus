@@ -2,6 +2,7 @@ package ru.practicum.ewm.compilation.service;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Limit;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import ru.practicum.ewm.compilation.dal.mappers.CompilationMapper;
@@ -84,8 +85,8 @@ public class CompilationServiceImpl implements CompilationService {
                 -> new NotFoundException("Compilation with id=" + id + " was not found")));
     }
 
-    public List<CompilationDto> getCompilations(Boolean pinned, int from, int size) {
-        return compilationRepository.findByPinnedAndIdGreaterThanOrderByIdAsc(pinned, from, Limit.of(size)).stream()
+    public List<CompilationDto> getCompilations(Boolean pinned, int offset, int limit) {
+        return compilationRepository.findByPinnedOrderByIdAsc(pinned, PageRequest.of(offset / limit, limit)).stream()
                 .map(compilationMapper::toDto)
                 .toList();
     }
