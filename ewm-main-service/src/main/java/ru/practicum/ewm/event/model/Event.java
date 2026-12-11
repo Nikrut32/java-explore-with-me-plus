@@ -2,7 +2,7 @@ package ru.practicum.ewm.event.model;
 
 import jakarta.persistence.*;
 import lombok.*;
-import ru.practicum.ewm.categories.model.Category;
+import ru.practicum.ewm.category.model.Category;
 import ru.practicum.ewm.model.Location;
 import ru.practicum.ewm.model.User;
 

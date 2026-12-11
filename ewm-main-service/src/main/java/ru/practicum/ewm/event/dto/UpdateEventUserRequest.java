@@ -13,7 +13,6 @@ import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-import ru.practicum.ewm.dto.LocationDto;
 import ru.practicum.ewm.event.model.UserStateAction;
 
 @Getter

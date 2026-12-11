@@ -3,14 +3,14 @@ package ru.practicum.ewm.event.dal.mappers;
 import java.time.LocalDateTime;
 
 import org.springframework.stereotype.Component;
-import ru.practicum.ewm.dto.CategoryDto;
-import ru.practicum.ewm.dto.LocationDto;
-import ru.practicum.ewm.dto.UserDto;
+import ru.practicum.ewm.category.dto.CategoryDto;
+import ru.practicum.ewm.event.dto.LocationDto;
+import ru.practicum.ewm.user.dto.UserDto;
 import ru.practicum.ewm.event.dto.EventFullDto;
 import ru.practicum.ewm.event.dto.EventPublicDto;
 import ru.practicum.ewm.event.dto.EventShortDto;
 import ru.practicum.ewm.event.dto.NewEventDto;
-import ru.practicum.ewm.categories.model.Category;
+import ru.practicum.ewm.category.model.Category;
 import ru.practicum.ewm.event.model.Event;
 import ru.practicum.ewm.event.model.EventState;
 import ru.practicum.ewm.model.Location;
@@ -38,7 +38,7 @@ public class EventMapper {
         return EventPublicDto.builder()
                 .id(event.getId())
                 .annotation(event.getAnnotation())
-                .category(ru.practicum.ewm.categories.dto.CategoryDto.builder().id(event.getCategory().getId()).name(event.getCategory().getName()).build())
+                .category(CategoryDto.builder().id(event.getCategory().getId()).name(event.getCategory().getName()).build())
                 .confirmedRequests(confirmedRequests)
                 .eventDate(event.getEventDate())
                 .initiator(UserDto.builder().id(event.getInitiator().getId()).name(event.getInitiator().getName()).build())

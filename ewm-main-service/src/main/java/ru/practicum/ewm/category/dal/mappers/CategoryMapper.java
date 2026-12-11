@@ -1,8 +1,8 @@
-package ru.practicum.ewm.categories.dal.mappers;
+package ru.practicum.ewm.category.dal.mappers;
 
 import org.springframework.stereotype.Component;
-import ru.practicum.ewm.categories.dto.CategoryDto;
-import ru.practicum.ewm.categories.model.Category;
+import ru.practicum.ewm.category.dto.CategoryDto;
+import ru.practicum.ewm.category.model.Category;
 
 @Component
 public class CategoryMapper {

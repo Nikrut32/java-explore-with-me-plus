@@ -13,10 +13,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import ru.practicum.ewm.StatsClient;
 import ru.practicum.ewm.ViewStats;
-import ru.practicum.ewm.categories.model.Category;
-import ru.practicum.ewm.category.CategoryAdminRepository;
-import ru.practicum.ewm.dto.CategoryDto;
-import ru.practicum.ewm.dto.LocationDto;
+import ru.practicum.ewm.category.model.Category;
+import ru.practicum.ewm.category.repository.CategoryRepository;
+import ru.practicum.ewm.category.dto.CategoryDto;
+import ru.practicum.ewm.event.dto.LocationDto;
 import ru.practicum.ewm.event.model.Event;
 import ru.practicum.ewm.event.model.EventState;
 import ru.practicum.ewm.event.repository.EventRepository;
@@ -53,7 +53,7 @@ public class EventServiceImpl implements EventService {
 
     private final EventRepository eventRepository;
     private final UserRepository userRepository;
-    private final CategoryAdminRepository categoryRepository;
+    private final CategoryRepository categoryRepository;
     private final RequestRepository requestRepository;
     private final EventMapper eventMapper;
     private final StatsClient statsClient;

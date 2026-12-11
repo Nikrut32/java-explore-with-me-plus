@@ -9,9 +9,8 @@ import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-import ru.practicum.ewm.categories.dto.CategoryDto;
-import ru.practicum.ewm.dto.LocationDto;
-import ru.practicum.ewm.dto.UserDto;
+import ru.practicum.ewm.category.dto.CategoryDto;
+import ru.practicum.ewm.user.dto.UserDto;
 import ru.practicum.ewm.event.model.EventState;
 
 @Getter

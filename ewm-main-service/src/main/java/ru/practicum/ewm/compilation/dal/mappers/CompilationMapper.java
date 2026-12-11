@@ -6,7 +6,6 @@ import ru.practicum.ewm.compilation.dto.CompilationDto;
 import ru.practicum.ewm.compilation.model.Compilation;
 import ru.practicum.ewm.event.dal.mappers.EventMapper;
 import ru.practicum.ewm.event.dto.EventPublicDto;
-import ru.practicum.ewm.event.service.EventService; // <-- Внедряем EventService
 
 import java.util.List;
 import java.util.Map;
@@ -15,16 +14,8 @@ import java.util.Map;
 @RequiredArgsConstructor
 public class CompilationMapper {
     private final EventMapper eventMapper;
-    private final EventService eventService; // <-- Используем хелперы из EventService
 
-    public CompilationDto toDto(Compilation compilation) {
-        List<Long> eventIds = compilation.getEvents().stream()
-                .map(event -> event.getId())
-                .toList();
-
-        Map<Long, Long> confirmedMap = eventService.getConfirmedCounts(eventIds);
-        Map<Long, Long> viewsMap = eventService.getViewsCounts(eventIds);
-
+    public CompilationDto toDto(Compilation compilation, Map<Long, Long> confirmedMap, Map<Long, Long> viewsMap) {
         List<EventPublicDto> eventsDto = compilation.getEvents().stream()
                 .map(event -> eventMapper.toPublicDto(
                         event,

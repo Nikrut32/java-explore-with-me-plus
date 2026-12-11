@@ -1,10 +1,10 @@
-package ru.practicum.ewm.categories.controller;
+package ru.practicum.ewm.category.controller;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
-import ru.practicum.ewm.categories.dto.CategoryDto;
-import ru.practicum.ewm.categories.service.CategoryService;
+import ru.practicum.ewm.category.dto.CategoryDto;
+import ru.practicum.ewm.category.service.CategoryService;
 
 import java.util.List;
 
@@ -12,7 +12,7 @@ import java.util.List;
 @Slf4j
 @RequestMapping("/categories")
 @RequiredArgsConstructor
-public class CategoriesController {
+public class PrivateCategoriesController {
     private final CategoryService categoryService;
 
     @GetMapping

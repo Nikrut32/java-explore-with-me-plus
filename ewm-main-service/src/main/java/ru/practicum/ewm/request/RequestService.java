@@ -17,6 +17,4 @@ public interface RequestService {
     List<ParticipationRequestDto> getEventParticipants(Long userId, Long eventId);
 
     EventRequestStatusUpdateResult changeRequestStatus(Long userId, Long eventId, EventRequestStatusUpdateRequest updateRequest);
-
-    ParticipationRequestDto createRequest(Long userId, Long eventId);
 }

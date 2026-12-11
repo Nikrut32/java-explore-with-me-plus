@@ -1,23 +1,28 @@
 package ru.practicum.ewm.category.service;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import ru.practicum.ewm.category.dal.mappers.CategoryMapper;
 import ru.practicum.ewm.category.dto.NewCategoryDto;
-import ru.practicum.ewm.categories.model.Category;
-import ru.practicum.ewm.category.CategoryAdminRepository;
+import ru.practicum.ewm.category.model.Category;
+import ru.practicum.ewm.category.repository.CategoryRepository;
 import ru.practicum.ewm.event.repository.EventRepository;
 import ru.practicum.ewm.exception.ConflictException;
 import ru.practicum.ewm.exception.NotFoundException;
-import ru.practicum.ewm.dto.CategoryDto;
+import ru.practicum.ewm.category.dto.CategoryDto;
+
+import java.util.List;
 
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
-public class CategoryAdminServiceImpl implements CategoryAdminService {
+public class CategoryServiceImpl implements CategoryService {
 
-    private final CategoryAdminRepository categoryRepository;
+    private final CategoryRepository categoryRepository;
     private final EventRepository eventRepository;
+    private final CategoryMapper categoryMapper;
 
     @Override
     @Transactional
@@ -54,6 +59,19 @@ public class CategoryAdminServiceImpl implements CategoryAdminService {
         }
 
         categoryRepository.delete(category);
+    }
+
+    @Override
+    public List<CategoryDto> getCategories(int offset, int limit) {
+        return categoryRepository.findAllByOrderByIdAsc(PageRequest.of(offset / limit, limit)).stream()
+                .map(categoryMapper::toDto)
+                .toList();
+    }
+
+    @Override
+    public CategoryDto getCategoryById(long id) {
+        return categoryMapper.toDto(categoryRepository.findById(id).orElseThrow(()
+                -> new NotFoundException("Category with id=" + id + " was not found")));
     }
 
     private CategoryDto toDto(Category category) {

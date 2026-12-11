@@ -154,11 +154,6 @@ public class RequestServiceImpl implements RequestService {
         return EventRequestStatusUpdateResult.builder().confirmedRequests(confirmedDtos).rejectedRequests(rejectedDtos).build();
     }
 
-    @Override
-    public ParticipationRequestDto createRequest(Long userId, Long eventId) {
-        return null;
-    }
-
     private User findUserOrThrow(Long userId) {
         return userRepository.findById(userId).orElseThrow(() -> new NotFoundException("Пользователь с id=" + userId + " не найден"));
     }
