@@ -167,19 +167,16 @@ public class EventServiceImpl implements EventService {
         int from = (params.getFrom() == null || params.getFrom() < 0) ? 0 : params.getFrom();
         int size = (params.getSize() == null || params.getSize() <= 0) ? 10 : params.getSize();
 
-        Sort sorting = Sort.unsorted();
-        if ("EVENT_DATE".equalsIgnoreCase(params.getSort())) {
-            sorting = Sort.by(Sort.Direction.ASC, "eventDate");
-        }
-
-        int pageNumber = from / size;
-        Pageable pageable = PageRequest.of(pageNumber, size, sorting);
-
         LocalDateTime rangeStart = params.getRangeStart();
         if (rangeStart == null) {
             rangeStart = LocalDateTime.now();
         }
         LocalDateTime rangeEnd = params.getRangeEnd();
+
+        if (params.getRangeStart() != null && params.getRangeEnd() != null &&
+                params.getRangeStart().isAfter(params.getRangeEnd())) {
+            throw new BadRequestException("Date parameter error");
+        }
 
         Specification<Event> spec = EventSpecification.getSpecification(
                 params.getText(),
@@ -190,12 +187,20 @@ public class EventServiceImpl implements EventService {
                 params.getOnlyAvailable()
         );
 
-        if (params.getRangeStart() != null && params.getRangeEnd() != null &&
-                params.getRangeStart().isAfter(params.getRangeEnd())) {
-            throw new BadRequestException("Date parameter error");
+        boolean sortByViews = "VIEWS".equalsIgnoreCase(params.getSort());
+
+        List<Event> events;
+        if (sortByViews) {
+            events = eventRepository.findAll(spec);
+        } else {
+            Sort sorting = Sort.unsorted();
+            if ("EVENT_DATE".equalsIgnoreCase(params.getSort())) {
+                sorting = Sort.by(Sort.Direction.ASC, "eventDate");
+            }
+            Pageable pageable = PageRequest.of(from / size, size, sorting);
+            events = eventRepository.findAll(spec, pageable).getContent();
         }
 
-        List<Event> events = eventRepository.findAll(spec, pageable).getContent();
         if (events.isEmpty()) {
             return Collections.emptyList();
         }
@@ -204,12 +209,21 @@ public class EventServiceImpl implements EventService {
         Map<Long, Long> confirmedMap = getConfirmedCounts(eventIds);
         Map<Long, Long> viewsMap = getViewsCounts(eventIds);
 
-        return events.stream()
+        List<EventPublicDto> result = events.stream()
                 .map(event -> eventMapper.toPublicDto(
                         event,
                         confirmedMap.getOrDefault(event.getId(), 0L),
                         viewsMap.getOrDefault(event.getId(), 0L)))
                 .collect(Collectors.toList());
+
+        if (sortByViews) {
+            result.sort((a, b) -> Long.compare(b.getViews(), a.getViews()));
+            int start = Math.min(from, result.size());
+            int end = Math.min(start + size, result.size());
+            return result.subList(start, end);
+        }
+
+        return result;
     }
 
     @Override

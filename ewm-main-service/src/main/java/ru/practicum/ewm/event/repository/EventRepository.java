@@ -1,5 +1,6 @@
 package ru.practicum.ewm.event.repository;
 
+import java.util.List;
 import java.util.Optional;
 
 import org.springframework.data.domain.Page;
@@ -22,4 +23,8 @@ public interface EventRepository extends JpaRepository<Event, Long>, JpaSpecific
     @Override
     @EntityGraph(attributePaths = {"category", "initiator"})
     Page<Event> findAll(Specification<Event> spec, Pageable pageable);
+
+    @Override
+    @EntityGraph(attributePaths = {"category", "initiator"})
+    List<Event> findAll(Specification<Event> spec);
 }
