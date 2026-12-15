@@ -12,6 +12,7 @@ import ru.practicum.ewm.client.BaseClient;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -37,11 +38,11 @@ public class StatsClient extends BaseClient {
                                                  LocalDateTime end,
                                                  List<String> uris,
                                                  Boolean unique) {
-        Map<String, Object> parameters = Map.of(
+        Map<String, Object> parameters = new HashMap<>(Map.of(
                 "start", start.format(FORMATTER),
                 "end", end.format(FORMATTER),
                 "unique", unique != null ? unique : false
-        );
+        ));
 
         if (uris != null && !uris.isEmpty()) {
             parameters.put("uris", String.join(",", uris));
