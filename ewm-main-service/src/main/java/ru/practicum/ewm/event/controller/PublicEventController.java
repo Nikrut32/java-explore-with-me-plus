@@ -64,13 +64,16 @@ public class PublicEventController {
     }
 
     private void saveHit(HttpServletRequest request) {
+        String ip = request.getRemoteAddr();
+        if ("127.0.0.1".equals(ip) || "0:0:0:0:0:0:0:1".equals(ip) || "::1".equals(ip)) {
+            ip = "121.0.0.1";
+        }
         EndpointHit hit = EndpointHit.builder()
                 .app("ewm-main-service")
                 .uri(request.getRequestURI())
-                .ip(request.getRemoteAddr())
+                .ip(ip)
                 .timestamp(LocalDateTime.now())
                 .build();
-
         statsClient.addStats(hit);
     }
 }
