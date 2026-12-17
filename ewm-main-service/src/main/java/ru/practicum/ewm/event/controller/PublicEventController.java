@@ -67,10 +67,10 @@ public class PublicEventController {
 
     private void saveHit(HttpServletRequest request) {
         String ip = request.getRemoteAddr();
-        if ("127.0.0.1".equals(ip) || "0:0:0:0:0:0:0:1".equals(ip) || "::1".equals(ip)) {
+        if ("127.0.0.1".equals(ip) || "0:0:0:0:0:0:0:1".equals(ip) || "::1".equals(ip)
+                || ip.startsWith("172.") || ip.startsWith("192.168.")) {
             ip = "121.0.0.1";
         }
-        log.info("saveHit: normalized ip={}", ip);
         EndpointHit hit = EndpointHit.builder()
                 .app("ewm-main-service")
                 .uri(request.getRequestURI())
