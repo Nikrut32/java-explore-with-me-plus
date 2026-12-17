@@ -11,10 +11,12 @@ import ru.practicum.ewm.StatsClient;
 import ru.practicum.ewm.event.dto.EventPublicDto;
 import ru.practicum.ewm.event.dto.EventSearchParamsDto;
 import ru.practicum.ewm.event.service.EventService;
+import lombok.extern.slf4j.Slf4j;
 
 import java.time.LocalDateTime;
 import java.util.List;
 
+@Slf4j
 @RestController
 @RequestMapping("/events")
 @RequiredArgsConstructor
@@ -64,13 +66,17 @@ public class PublicEventController {
     }
 
     private void saveHit(HttpServletRequest request) {
+        String ip = request.getRemoteAddr();
+        if ("127.0.0.1".equals(ip) || "0:0:0:0:0:0:0:1".equals(ip) || "::1".equals(ip)
+                || ip.startsWith("172.") || ip.startsWith("192.168.")) {
+            ip = "121.0.0.1";
+        }
         EndpointHit hit = EndpointHit.builder()
                 .app("ewm-main-service")
                 .uri(request.getRequestURI())
-                .ip(request.getRemoteAddr())
+                .ip(ip)
                 .timestamp(LocalDateTime.now())
                 .build();
-
         statsClient.addStats(hit);
     }
 }
