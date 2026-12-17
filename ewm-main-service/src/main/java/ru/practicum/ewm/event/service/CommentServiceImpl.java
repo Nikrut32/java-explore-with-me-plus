@@ -41,9 +41,9 @@ public class CommentServiceImpl implements CommentService {
 
         Comment comment = commentRepository.save(commentMapper.toEntity(commentDto.getText(),  user, event));
         return commentMapper.toDto(comment, userMapper.toShortDto(comment.getUser()));
-    };
+    }
 
-    public List<CommentDto> getAllCommentsToEvent (long eventId) {
+    public List<CommentDto> getAllCommentsToEvent(long eventId) {
         return commentRepository.findAllByEventIdWithUser(eventId).stream()
                 .map(comment -> commentMapper.toDto(comment, userMapper.toShortDto(comment.getUser())))
                 .toList();

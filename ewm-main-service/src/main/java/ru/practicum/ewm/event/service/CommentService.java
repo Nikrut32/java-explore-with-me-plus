@@ -8,7 +8,7 @@ import java.util.List;
 public interface CommentService {
     CommentDto addComment(CreateCommentDto commentDto, Long userId, Long eventId);
 
-    List<CommentDto> getAllCommentsToEvent (long eventId);
+    List<CommentDto> getAllCommentsToEvent(long eventId);
 
     CommentDto getCommentById(Long commentId);
 }
