@@ -15,6 +15,7 @@ import ru.practicum.ewm.event.service.EventService;
 import ru.practicum.ewm.exception.ConflictException;
 import ru.practicum.ewm.exception.NotFoundException;
 import ru.practicum.ewm.event.model.Event;
+import ru.practicum.ewm.rating.RatingService;
 
 import java.util.HashSet;
 import java.util.List;
@@ -31,6 +32,7 @@ public class CompilationServiceImpl implements CompilationService {
     private final EventRepository eventRepository;
     private final CompilationMapper compilationMapper;
     private final EventService eventService;
+    private final RatingService ratingService;
 
     @Override
     @Transactional
@@ -50,7 +52,8 @@ public class CompilationServiceImpl implements CompilationService {
                 .events(events)
                 .build();
 
-        return compilationMapper.toDto(compilationRepository.save(compilation), getConfirmedMap(compilation), getViewsMap(compilation));
+        return compilationMapper.toDto(compilationRepository.save(compilation), getConfirmedMap(compilation),
+                getViewsMap(compilation), getRatingMap(compilation));
     }
 
     @Override
@@ -75,20 +78,23 @@ public class CompilationServiceImpl implements CompilationService {
             compilation.setEvents(newEvents);
         }
 
-        return compilationMapper.toDto(compilationRepository.save(compilation), getConfirmedMap(compilation), getViewsMap(compilation));
-
+        return compilationMapper.toDto(compilationRepository.save(compilation), getConfirmedMap(compilation),
+                getViewsMap(compilation), getRatingMap(compilation));
     }
 
     public CompilationDto getCompilationById(long id) {
         Compilation compilation = compilationRepository.findById(id).orElseThrow(()
                 -> new NotFoundException("Compilation with id=" + id + " was not found"));
 
-        return compilationMapper.toDto(compilation, getConfirmedMap(compilation), getViewsMap(compilation));
+        return compilationMapper.toDto(compilation, getConfirmedMap(compilation),
+                getViewsMap(compilation), getRatingMap(compilation));
     }
 
     public List<CompilationDto> getCompilations(Boolean pinned, int offset, int limit) {
-        return compilationRepository.findByPinnedOrderByIdAsc(pinned, PageRequest.of(offset / limit, limit)).stream()
-                .map(compilation -> compilationMapper.toDto(compilation, getConfirmedMap(compilation), getViewsMap(compilation)))
+        return compilationRepository.findByPinnedOrderByIdAsc(pinned, PageRequest.of(offset / limit, limit))
+                .stream()
+                .map(compilation -> compilationMapper.toDto(compilationRepository.save(compilation),
+                        getConfirmedMap(compilation), getViewsMap(compilation), getRatingMap(compilation)))
                 .toList();
     }
 
@@ -115,5 +121,13 @@ public class CompilationServiceImpl implements CompilationService {
                 .toList();
 
         return eventService.getViewsCounts(eventIds);
+    }
+
+    private Map<Long, Long> getRatingMap(Compilation compilation) {
+        List<Long> eventIds = compilation.getEvents().stream()
+                .map(event -> event.getId())
+                .toList();
+
+        return ratingService.getEventsRating(eventIds);
     }
 }
