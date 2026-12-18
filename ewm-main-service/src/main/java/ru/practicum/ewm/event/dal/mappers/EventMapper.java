@@ -26,15 +26,42 @@ public class EventMapper {
         return Event.builder().annotation(dto.getAnnotation()).category(category).createdOn(now).description(dto.getDescription()).eventDate(dto.getEventDate()).initiator(initiator).location(location).paid(dto.getPaid() != null ? dto.getPaid() : false).participantLimit(dto.getParticipantLimit() != null ? dto.getParticipantLimit() : 0).requestModeration(dto.getRequestModeration() != null ? dto.getRequestModeration() : true).state(EventState.PENDING).title(dto.getTitle()).build();
     }
 
-    public EventFullDto toFullDto(Event event, Long confirmedRequests, Long views) {
-        return EventFullDto.builder().id(event.getId()).annotation(event.getAnnotation()).category(CategoryDto.builder().id(event.getCategory().getId()).name(event.getCategory().getName()).build()).confirmedRequests(confirmedRequests).createdOn(event.getCreatedOn()).description(event.getDescription()).eventDate(event.getEventDate()).initiator(UserShortDto.builder().id(event.getInitiator().getId()).name(event.getInitiator().getName()).build()).location(LocationDto.builder().lat(event.getLocation().getLat()).lon(event.getLocation().getLon()).build()).paid(event.getPaid()).participantLimit(event.getParticipantLimit()).publishedOn(event.getPublishedOn()).requestModeration(event.getRequestModeration()).state(event.getState()).title(event.getTitle()).views(views).build();
+    public EventFullDto toFullDto(Event event, Long confirmedRequests, Long views, Long rating) {
+        return EventFullDto.builder()
+                .id(event.getId())
+                .annotation(event.getAnnotation())
+                .category(CategoryDto.builder()
+                        .id(event.getCategory().getId())
+                        .name(event.getCategory().getName())
+                        .build())
+                .confirmedRequests(confirmedRequests)
+                .createdOn(event.getCreatedOn())
+                .description(event.getDescription())
+                .eventDate(event.getEventDate())
+                .initiator(UserShortDto.builder()
+                        .id(event.getInitiator().getId())
+                        .name(event.getInitiator().getName())
+                        .build())
+                .location(LocationDto.builder()
+                        .lat(event.getLocation().getLat())
+                        .lon(event.getLocation().getLon())
+                        .build())
+                .paid(event.getPaid())
+                .participantLimit(event.getParticipantLimit())
+                .publishedOn(event.getPublishedOn())
+                .requestModeration(event.getRequestModeration())
+                .state(event.getState())
+                .title(event.getTitle())
+                .views(views)
+                .rating(rating)
+                .build();
     }
 
-    public EventShortDto toShortDto(Event event, Long confirmedRequests, Long views) {
-        return EventShortDto.builder().id(event.getId()).annotation(event.getAnnotation()).category(CategoryDto.builder().id(event.getCategory().getId()).name(event.getCategory().getName()).build()).confirmedRequests(confirmedRequests).eventDate(event.getEventDate()).initiator(UserShortDto.builder().id(event.getInitiator().getId()).name(event.getInitiator().getName()).build()).paid(event.getPaid()).title(event.getTitle()).views(views).build();
+    public EventShortDto toShortDto(Event event, Long confirmedRequests, Long views, Long rating) {
+        return EventShortDto.builder().id(event.getId()).annotation(event.getAnnotation()).category(CategoryDto.builder().id(event.getCategory().getId()).name(event.getCategory().getName()).build()).confirmedRequests(confirmedRequests).eventDate(event.getEventDate()).initiator(UserShortDto.builder().id(event.getInitiator().getId()).name(event.getInitiator().getName()).build()).paid(event.getPaid()).title(event.getTitle()).views(views).rating(rating).build();
     }
 
-    public EventPublicDto toPublicDto(Event event, Long confirmedRequests, Long views) {
+    public EventPublicDto toPublicDto(Event event, Long confirmedRequests, Long views, Long rating) {
         return EventPublicDto.builder()
                 .id(event.getId())
                 .annotation(event.getAnnotation())
@@ -52,6 +79,7 @@ public class EventMapper {
                 .views(views)
                 .location(toLocationDto(event.getLocation()))
                 .requestModeration(event.getRequestModeration())
+                .rating(rating)
                 .build();
     }
 

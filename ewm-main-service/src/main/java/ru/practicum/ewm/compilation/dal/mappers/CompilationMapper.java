@@ -15,12 +15,14 @@ import java.util.Map;
 public class CompilationMapper {
     private final EventMapper eventMapper;
 
-    public CompilationDto toDto(Compilation compilation, Map<Long, Long> confirmedMap, Map<Long, Long> viewsMap) {
+    public CompilationDto toDto(Compilation compilation, Map<Long, Long> confirmedMap,
+                                Map<Long, Long> viewsMap, Map<Long, Long> ratingMap) {
         List<EventPublicDto> eventsDto = compilation.getEvents().stream()
                 .map(event -> eventMapper.toPublicDto(
                         event,
                         confirmedMap.getOrDefault(event.getId(), 0L),
-                        viewsMap.getOrDefault(event.getId(), 0L)
+                        viewsMap.getOrDefault(event.getId(), 0L),
+                        ratingMap.getOrDefault(event.getId(), 0L)
                 ))
                 .toList();
 
