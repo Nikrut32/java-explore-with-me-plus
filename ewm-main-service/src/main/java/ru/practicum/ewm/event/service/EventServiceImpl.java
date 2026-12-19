@@ -28,6 +28,7 @@ import ru.practicum.ewm.exception.BadRequestException;
 import ru.practicum.ewm.exception.ConflictException;
 import ru.practicum.ewm.exception.NotFoundException;
 import ru.practicum.ewm.model.*;
+import ru.practicum.ewm.rating.RatingService;
 import ru.practicum.ewm.request.RequestRepository;
 import ru.practicum.ewm.user.UserRepository;
 import ru.practicum.ewm.user.dto.UserShortDto;
@@ -55,6 +56,7 @@ public class EventServiceImpl implements EventService {
     private final UserRepository userRepository;
     private final CategoryRepository categoryRepository;
     private final RequestRepository requestRepository;
+    private final RatingService ratingService;
     private final EventMapper eventMapper;
     private final StatsClient statsClient;
     private final ObjectMapper objectMapper;
@@ -71,10 +73,12 @@ public class EventServiceImpl implements EventService {
         List<Long> eventIds = events.stream().map(Event::getId).collect(Collectors.toList());
         Map<Long, Long> confirmedMap = getConfirmedCounts(eventIds);
         Map<Long, Long> viewsMap = getViewsCounts(eventIds);
+        Map<Long, Long> ratingMap = ratingService.getEventsRating(eventIds);
 
         return events.stream().map(event -> eventMapper.toShortDto(event,
                 confirmedMap.getOrDefault(event.getId(), 0L),
-                viewsMap.getOrDefault(event.getId(), 0L))).collect(Collectors.toList());
+                viewsMap.getOrDefault(event.getId(), 0L),
+                ratingMap.getOrDefault(event.getId(), 0L))).collect(Collectors.toList());
     }
 
     @Override
@@ -90,7 +94,7 @@ public class EventServiceImpl implements EventService {
         Event saved = eventRepository.save(event);
         log.info("Создано событие id={} пользователем userId={}", saved.getId(), userId);
 
-        return eventMapper.toFullDto(saved, 0L, 0L);
+        return eventMapper.toFullDto(saved, 0L, 0L, 0L);
     }
 
     @Override
@@ -100,8 +104,9 @@ public class EventServiceImpl implements EventService {
 
         long confirmed = requestRepository.countByEventIdAndStatus(eventId, RequestStatus.CONFIRMED);
         long views = getViewsCounts(List.of(eventId)).getOrDefault(eventId, 0L);
+        long rating = ratingService.getEventRating(eventId);
 
-        return eventMapper.toFullDto(event, confirmed, views);
+        return eventMapper.toFullDto(event, confirmed, views, rating);
     }
 
     @Override
@@ -158,8 +163,9 @@ public class EventServiceImpl implements EventService {
         Event updated = eventRepository.save(event);
         long confirmed = requestRepository.countByEventIdAndStatus(eventId, RequestStatus.CONFIRMED);
         long views = getViewsCounts(List.of(eventId)).getOrDefault(eventId, 0L);
+        long rating = ratingService.getEventRating(eventId);
 
-        return eventMapper.toFullDto(updated, confirmed, views);
+        return eventMapper.toFullDto(updated, confirmed, views, rating);
     }
 
     @Override
@@ -188,9 +194,10 @@ public class EventServiceImpl implements EventService {
         );
 
         boolean sortByViews = "VIEWS".equalsIgnoreCase(params.getSort());
+        boolean sortByRating = "RATING".equalsIgnoreCase(params.getSort());
 
         List<Event> events;
-        if (sortByViews) {
+        if (sortByViews || sortByRating) {
             events = eventRepository.findAll(spec);
         } else {
             Sort sorting = Sort.unsorted();
@@ -208,16 +215,23 @@ public class EventServiceImpl implements EventService {
         List<Long> eventIds = events.stream().map(Event::getId).collect(Collectors.toList());
         Map<Long, Long> confirmedMap = getConfirmedCounts(eventIds);
         Map<Long, Long> viewsMap = getViewsCounts(eventIds);
+        Map<Long, Long> ratingMap = ratingService.getEventsRating(eventIds);
 
         List<EventPublicDto> result = events.stream()
                 .map(event -> eventMapper.toPublicDto(
                         event,
                         confirmedMap.getOrDefault(event.getId(), 0L),
-                        viewsMap.getOrDefault(event.getId(), 0L)))
+                        viewsMap.getOrDefault(event.getId(), 0L),
+                        ratingMap.getOrDefault(event.getId(), 0L)))
                 .collect(Collectors.toList());
 
         if (sortByViews) {
             result.sort((a, b) -> Long.compare(b.getViews(), a.getViews()));
+        } else if (sortByRating) {
+            result.sort((a, b) -> Long.compare(b.getRating(), a.getRating()));
+        }
+
+        if (sortByRating || sortByViews) {
             int start = Math.min(from, result.size());
             int end = Math.min(start + size, result.size());
             return result.subList(start, end);
@@ -237,8 +251,9 @@ public class EventServiceImpl implements EventService {
 
         long confirmed = requestRepository.countByEventIdAndStatus(id, RequestStatus.CONFIRMED);
         long views = getViewsCounts(List.of(id)).getOrDefault(id, 0L);
+        long rating = ratingService.getEventRating(id);
 
-        return eventMapper.toPublicDto(event, confirmed, views);
+        return eventMapper.toPublicDto(event, confirmed, views, rating);
     }
 
     private void validateEventDate(LocalDateTime eventDate, LocalDateTime now) {
@@ -332,14 +347,17 @@ public class EventServiceImpl implements EventService {
         Pageable pageable = PageRequest.of(from / size, size, Sort.by("id").ascending());
         List<Event> events = eventRepository.findAll(spec, pageable).getContent();
 
-        Map<Long, Long> confirmedMap = getConfirmedCounts(events.stream().map(Event::getId).toList());
-        Map<Long, Long> viewsMap = getViewsCounts(events.stream().map(Event::getId).toList());
+        List<Long> eventIds = events.stream().map(Event::getId).toList();
+        Map<Long, Long> confirmedMap = getConfirmedCounts(eventIds);
+        Map<Long, Long> viewsMap = getViewsCounts(eventIds);
+        Map<Long, Long> ratingMap = ratingService.getEventsRating(eventIds);
 
         return events.stream()
                 .map(event -> toFullDtoAdmin(
                         event,
                         confirmedMap.getOrDefault(event.getId(), 0L),
-                        viewsMap.getOrDefault(event.getId(), 0L)))
+                        viewsMap.getOrDefault(event.getId(), 0L),
+                        ratingMap.getOrDefault(event.getId(), 0L)))
                 .toList();
     }
 
@@ -412,11 +430,12 @@ public class EventServiceImpl implements EventService {
                 saved.getId(), RequestStatus.CONFIRMED
         );
         long views = getViewsCounts(List.of(saved.getId())).getOrDefault(saved.getId(), 0L);
+        long rating = ratingService.getEventRating(eventId);
 
-        return toFullDtoAdmin(saved, confirmed, views);
+        return toFullDtoAdmin(saved, confirmed, views, rating);
     }
 
-    private EventFullDto toFullDtoAdmin(Event event, Long confirmed, Long views) {
+    private EventFullDto toFullDtoAdmin(Event event, Long confirmed, Long views, Long rating) {
         return EventFullDto.builder()
                 .id(event.getId())
                 .annotation(event.getAnnotation())
@@ -443,6 +462,7 @@ public class EventServiceImpl implements EventService {
                 .state(event.getState())
                 .title(event.getTitle())
                 .views(views)
+                .rating(rating)
                 .build();
     }
 

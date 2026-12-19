@@ -39,4 +39,6 @@ public class EventPublicDto {
     private LocalDateTime publishedOn;
     private LocationDto location;
     private Boolean requestModeration;
+
+    private Long rating;
 }

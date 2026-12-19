@@ -1,0 +1,637 @@
+{
+  "info": {
+    "_postman_id": "f1a2b3c4-d5e6-7890-abcd-ef1234567890",
+    "name": "feature - comments & subscriptions",
+    "description": "Тесты для CommentEventController, CommentServiceImpl и подписок",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080", "type": "string" },
+    { "key": "eventId", "value": "1", "type": "string" },
+    { "key": "commentId", "value": "8", "type": "string" },
+    { "key": "userId", "value": "3", "type": "string" },
+    { "key": "initiatorId", "value": "2", "type": "string" },
+    { "key": "nonExistentEventId", "value": "999999", "type": "string" },
+    { "key": "nonExistentCommentId", "value": "999999", "type": "string" },
+    { "key": "nonExistentUserId", "value": "999999", "type": "string" },
+    { "key": "uniqueEmail1", "value": "", "type": "string" },
+    { "key": "uniqueEmail2", "value": "", "type": "string" }
+  ],
+  "item": [
+    {
+      "name": "Создать комментарий - инициатор комментирует свой ивент (409)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 409', function () { pm.response.to.have.status(409); });",
+              "pm.test('Response contains conflict message', function () { var j = pm.response.json(); pm.expect(j).to.have.property('message'); pm.expect(j.message).to.include('Пользователь не может оставлять комментарии под своим ивентом'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "X-Sharer-User-Id", "value": "{{initiatorId}}" }
+        ],
+        "body": { "mode": "raw", "raw": "{\n  \"text\": \"Комментарий от инициатора\"\n}" },
+        "url": {
+          "raw": "{{baseUrl}}/events/comment/{{eventId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["events", "comment", "{{eventId}}"]
+        }
+      }
+    },
+    {
+      "name": "Создать комментарий - успешный сценарий",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Response has id', function () { var j = pm.response.json(); pm.expect(j).to.have.property('id'); pm.expect(j.id).to.be.a('number'); });",
+              "pm.test('Response has text', function () { var j = pm.response.json(); pm.expect(j.text).to.eql('Отличное мероприятие!'); });",
+              "pm.test('Response has user object', function () { var j = pm.response.json(); pm.expect(j).to.have.property('user'); pm.expect(j.user).to.have.property('id'); pm.expect(j.user).to.have.property('name'); });",
+              "pm.test('Content-Type is application/json', function () { pm.response.to.have.header('Content-Type', 'application/json'); });",
+              "pm.collectionVariables.set('commentId', pm.response.json().id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "X-Sharer-User-Id", "value": "{{userId}}" }
+        ],
+        "body": { "mode": "raw", "raw": "{\n  \"text\": \"Отличное мероприятие!\"\n}" },
+        "url": {
+          "raw": "{{baseUrl}}/events/comment/{{eventId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["events", "comment", "{{eventId}}"]
+        }
+      }
+    },
+    {
+      "name": "Создать комментарий - пустой текст (400)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 400', function () { pm.response.to.have.status(400); });",
+              "pm.test('Response contains validation error', function () { var j = pm.response.json(); pm.expect(j).to.have.property('message'); pm.expect(j.message).to.include('Текст комментария не должен быть пустым'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "X-Sharer-User-Id", "value": "{{userId}}" }
+        ],
+        "body": { "mode": "raw", "raw": "{\n  \"text\": \"\"\n}" },
+        "url": {
+          "raw": "{{baseUrl}}/events/comment/{{eventId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["events", "comment", "{{eventId}}"]
+        }
+      }
+    },
+    {
+      "name": "Создать комментарий - текст из пробелов (400)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 400', function () { pm.response.to.have.status(400); });",
+              "pm.test('Response contains validation error', function () { var j = pm.response.json(); pm.expect(j).to.have.property('message'); pm.expect(j.message).to.include('Текст комментария не должен быть пустым'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "X-Sharer-User-Id", "value": "{{userId}}" }
+        ],
+        "body": { "mode": "raw", "raw": "{\n  \"text\": \"   \"\n}" },
+        "url": {
+          "raw": "{{baseUrl}}/events/comment/{{eventId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["events", "comment", "{{eventId}}"]
+        }
+      }
+    },
+    {
+      "name": "Создать комментарий - отсутствует текст (400)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 400', function () { pm.response.to.have.status(400); });",
+              "pm.test('Response contains validation error', function () { var j = pm.response.json(); pm.expect(j).to.have.property('message'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "X-Sharer-User-Id", "value": "{{userId}}" }
+        ],
+        "body": { "mode": "raw", "raw": "{}" },
+        "url": {
+          "raw": "{{baseUrl}}/events/comment/{{eventId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["events", "comment", "{{eventId}}"]
+        }
+      }
+    },
+    {
+      "name": "Создать комментарий - несуществующий eventId (404)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 404', function () { pm.response.to.have.status(404); });",
+              "pm.test('Response contains event not found message', function () { var j = pm.response.json(); pm.expect(j).to.have.property('message'); pm.expect(j.message).to.include('Ивент c id: 999999 не был найден'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "X-Sharer-User-Id", "value": "{{userId}}" }
+        ],
+        "body": { "mode": "raw", "raw": "{\n  \"text\": \"Комментарий к несуществующему ивенту\"\n}" },
+        "url": {
+          "raw": "{{baseUrl}}/events/comment/{{nonExistentEventId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["events", "comment", "{{nonExistentEventId}}"]
+        }
+      }
+    },
+    {
+      "name": "Создать комментарий - несуществующий userId (404)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 404', function () { pm.response.to.have.status(404); });",
+              "pm.test('Response contains user not found message', function () { var j = pm.response.json(); pm.expect(j).to.have.property('message'); pm.expect(j.message).to.include('Пользователь с id: 999999 не был найден'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "X-Sharer-User-Id", "value": "{{nonExistentUserId}}" }
+        ],
+        "body": { "mode": "raw", "raw": "{\n  \"text\": \"Комментарий от несуществующего пользователя\"\n}" },
+        "url": {
+          "raw": "{{baseUrl}}/events/comment/{{eventId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["events", "comment", "{{eventId}}"]
+        }
+      }
+    },
+    {
+      "name": "Получить все комментарии к ивенту - успешный сценарий",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Response is array', function () { var j = pm.response.json(); pm.expect(j).to.be.an('array'); });",
+              "pm.test('Each comment has required fields', function () { var j = pm.response.json(); j.forEach(function(c) { pm.expect(c).to.have.property('id'); pm.expect(c).to.have.property('text'); pm.expect(c).to.have.property('user'); pm.expect(c.user).to.have.property('id'); pm.expect(c.user).to.have.property('name'); }); });",
+              "pm.test('Content-Type is application/json', function () { pm.response.to.have.header('Content-Type', 'application/json'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/events/comment/{{eventId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["events", "comment", "{{eventId}}"]
+        }
+      }
+    },
+    {
+      "name": "Получить все комментарии к несуществующему ивенту (пустой массив)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Response is empty array', function () { var j = pm.response.json(); pm.expect(j).to.be.an('array'); pm.expect(j).to.have.lengthOf(0); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/events/comment/{{nonExistentEventId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["events", "comment", "{{nonExistentEventId}}"]
+        }
+      }
+    },
+    {
+      "name": "Получить комментарий по ID - успешный сценарий",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Response has correct id', function () { var j = pm.response.json(); pm.expect(j.id).to.eql(Number(pm.collectionVariables.get('commentId'))); });",
+              "pm.test('Response has text', function () { var j = pm.response.json(); pm.expect(j).to.have.property('text'); pm.expect(j.text).to.be.a('string'); });",
+              "pm.test('Response has user object', function () { var j = pm.response.json(); pm.expect(j).to.have.property('user'); pm.expect(j.user).to.have.property('id'); pm.expect(j.user).to.have.property('name'); });",
+              "pm.test('Content-Type is application/json', function () { pm.response.to.have.header('Content-Type', 'application/json'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/events/comment/one/{{commentId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["events", "comment", "one", "{{commentId}}"]
+        }
+      }
+    },
+    {
+      "name": "Получить комментарий по несуществующему ID (404)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 404', function () { pm.response.to.have.status(404); });",
+              "pm.test('Response contains comment not found message', function () { var j = pm.response.json(); pm.expect(j).to.have.property('message'); pm.expect(j.message).to.include('Комментарий c id: 999999 не был найден'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/events/comment/one/{{nonExistentCommentId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["events", "comment", "one", "{{nonExistentCommentId}}"]
+        }
+      }
+    },
+    {
+      "name": "Создать комментарий - текст с спецсимволами и эмодзи",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Text preserved with special characters', function () { var j = pm.response.json(); pm.expect(j.text).to.include('🎉'); pm.expect(j.text).to.include('<script>'); pm.expect(j.text).to.include('&'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "X-Sharer-User-Id", "value": "{{userId}}" }
+        ],
+        "body": { "mode": "raw", "raw": "{\n  \"text\": \"Отличный ивент! 🎉 <script>alert('xss')</script> & другие символы\"\n}" },
+        "url": {
+          "raw": "{{baseUrl}}/events/comment/{{eventId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["events", "comment", "{{eventId}}"]
+        }
+      }
+    },
+    {
+      "name": "Создать комментарий - отсутствует заголовок X-Sharer-User-Id (400)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 400', function () { pm.response.to.have.status(400); });",
+              "pm.test('Response is JSON object', function () { var j = pm.response.json(); pm.expect(j).to.be.an('object'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": { "mode": "raw", "raw": "{\n  \"text\": \"Комментарий без заголовка пользователя\"\n}" },
+        "url": {
+          "raw": "{{baseUrl}}/events/comment/{{eventId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["events", "comment", "{{eventId}}"]
+        }
+      }
+    },
+    {
+      "name": "Получить комментарий - нечисловой ID в пути (400)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 400', function () { pm.response.to.have.status(400); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/events/comment/one/not-a-number",
+          "host": ["{{baseUrl}}"],
+          "path": ["events", "comment", "one", "not-a-number"]
+        }
+      }
+    },
+    {
+      "name": "Создать комментарий - невалидный JSON (400)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 400', function () { pm.response.to.have.status(400); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "X-Sharer-User-Id", "value": "{{userId}}" }
+        ],
+        "body": { "mode": "raw", "raw": "{invalid json" },
+        "url": {
+          "raw": "{{baseUrl}}/events/comment/{{eventId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["events", "comment", "{{eventId}}"]
+        }
+      }
+    },
+    {
+      "name": "Создание пользователей (подготовка)",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const unique = Date.now() + Math.floor(Math.random() * 1000);",
+              "pm.collectionVariables.set('uniqueEmail1', 'subscriber_' + unique + '@example.com');"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Subscriber created', function () { pm.response.to.have.status(201); });",
+              "const user1 = pm.response.json();",
+              "pm.collectionVariables.set('userId', user1.id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Subscriber\",\n  \"email\": \"{{uniqueEmail1}}\"\n}"
+        },
+        "url": "{{baseUrl}}/admin/users"
+      }
+    },
+    {
+      "name": "Создание второго пользователя (инициатора)",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const unique = Date.now() + Math.floor(Math.random() * 1000);",
+              "pm.collectionVariables.set('uniqueEmail2', 'initiator_' + unique + '@example.com');"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Initiator created', function () { pm.response.to.have.status(201); });",
+              "const user2 = pm.response.json();",
+              "pm.collectionVariables.set('initiatorId', user2.id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Initiator\",\n  \"email\": \"{{uniqueEmail2}}\"\n}"
+        },
+        "url": "{{baseUrl}}/admin/users"
+      }
+    },
+    {
+      "name": "Подписка на пользователя → 201",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 201', function () { pm.response.to.have.status(201); });",
+              "pm.test('Body has id, subscriberId, initiatorId, createdOn', function () {",
+              "    const json = pm.response.json();",
+              "    pm.expect(json).to.have.property('id');",
+              "    pm.expect(json).to.have.property('subscriberId');",
+              "    pm.expect(json).to.have.property('initiatorId');",
+              "    pm.expect(json).to.have.property('createdOn');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/users/{{userId}}/subscriptions?initiatorId={{initiatorId}}"
+      }
+    },
+    {
+      "name": "Повторная подписка → 409",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 409', function () { pm.response.to.have.status(409); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/users/{{userId}}/subscriptions?initiatorId={{initiatorId}}"
+      }
+    },
+    {
+      "name": "Подписка на себя → 409",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 409', function () { pm.response.to.have.status(409); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/users/{{userId}}/subscriptions?initiatorId={{userId}}"
+      }
+    },
+    {
+      "name": "Подписка на несуществующего пользователя → 404",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 404', function () { pm.response.to.have.status(404); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/users/{{userId}}/subscriptions?initiatorId=999999"
+      }
+    },
+    {
+      "name": "Получение подписок → 200",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Body is array', function () { pm.expect(pm.response.json()).to.be.an('array'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/users/{{userId}}/subscriptions"
+      }
+    },
+    {
+      "name": "Отписка → 204",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 204', function () { pm.response.to.have.status(204); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/users/{{userId}}/subscriptions?initiatorId={{initiatorId}}"
+      }
+    },
+    {
+      "name": "Повторная отписка → 404",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 404', function () { pm.response.to.have.status(404); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/users/{{userId}}/subscriptions?initiatorId={{initiatorId}}"
+      }
+    }
+  ]
+}
+
